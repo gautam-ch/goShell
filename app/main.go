@@ -1,13 +1,18 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"os"
 )
 
-
-var _ = fmt.Print
-
 func main() {
-	// TODO: Uncomment the code below to pass the first stage
+	// Uncomment the code below to pass the first stage
 	fmt.Print("$ ")
+
+	// Wait for user input
+	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Scan()
+	command := scanner.Text()
+	fmt.Print(command," command not found")
 }
