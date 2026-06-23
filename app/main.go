@@ -14,5 +14,5 @@ func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Scan()
 	command := scanner.Text()
-	fmt.Print(command," command not found")
+	fmt.Print(command,": command not found")
 }
