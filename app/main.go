@@ -56,7 +56,7 @@ func main() {
 				if err==nil{
 					fmt.Println(statement,"is",path)
 				}else{
- 					fmt.Println(statement+":"," not found")
+ 					fmt.Println(statement+":","not found")
 				}
 			 }
 
@@ -76,7 +76,7 @@ func main() {
 						fmt.Println("Error in exeuting program")
 					}
 				}else{
- 					fmt.Println(command+":"," not found")
+ 					fmt.Println(command+":","not found")
 				}
 		}
 	}
