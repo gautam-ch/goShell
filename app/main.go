@@ -16,6 +16,7 @@ func main() {
 	setBuiltIn["echo"]=struct{}{}
 	setBuiltIn["type"]=struct{}{}
 	setBuiltIn["exit"]=struct{}{}
+	setBuiltIn["pwd"]=struct{}{}
 
 	for{
 	fmt.Print("$ ")
@@ -35,6 +36,13 @@ func main() {
 
 
 	switch command{
+		case"pwd":{
+			path,err:=os.Getwd()
+			if(err!=nil){
+				fmt.Println("Error in getting pwd")
+			}
+			fmt.Println(path)
+		}
         case "exit":{
              os.Exit(0)  
 		}		
