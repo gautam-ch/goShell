@@ -39,13 +39,13 @@ func main() {
              os.Exit(0)  
 		}		
 		case "echo":{
-             fmt.Print(statement)
+             fmt.Println(statement)
 		}
 		case "type":{
              _,ok:=setBuiltIn[statement]
 
 			 if ok{
-                fmt.Print(statement," is a shell builtin")
+                fmt.Println(statement," is a shell builtin")
 			 } else {
 
 				statement:=strings.TrimSpace(statement);
@@ -54,9 +54,9 @@ func main() {
 				path,err:=exec.LookPath(statement)
 
 				if err==nil{
-					fmt.Print(statement," is ",path)
+					fmt.Println(statement," is ",path)
 				}else{
- 					fmt.Print(statement," not found")
+ 					fmt.Println(statement," not found")
 				}
 			 }
 
@@ -73,14 +73,13 @@ func main() {
 					err:=cmd.Run()
 
 					if err!=nil{
-						fmt.Print("Error in exeuting program")
+						fmt.Println("Error in exeuting program")
 					}
 				}else{
- 					fmt.Print(command," not found")
+ 					fmt.Println(command," not found")
 				}
 		}
 	}
 	
-		fmt.Println();
 	}
 }
