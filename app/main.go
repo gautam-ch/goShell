@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 )
 
@@ -23,7 +24,7 @@ func main() {
 	reader := bufio.NewReader(os.Stdin)
 	
 	input,_ := reader.ReadString('\n');
-	// command=strings.TrimSpace(input);
+	
 
 	args:=strings.Fields(input);
 
@@ -46,7 +47,16 @@ func main() {
 			 if ok{
                 fmt.Print(statement," is a shell builtin")
 			 } else {
-				fmt.Print(statement," not found")
+
+				statement:=strings.TrimSpace(statement);
+                
+				path,err:=exec.LookPath(statement)
+
+				if err==nil{
+					fmt.Print(statement," ",path)
+				}else{
+ 					fmt.Print(statement," not found")
+				}
 			 }
 
 		}
