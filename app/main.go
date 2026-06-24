@@ -62,7 +62,22 @@ func main() {
 
 		}
 		default:{
-        	 fmt.Print(command,": command not found")
+
+             	_,err:=exec.LookPath(command)
+
+				if err==nil{
+                    
+					cmd:=exec.Command(command,arr...)
+					// fmt.Print(cmd)
+					cmd.Stdout=os.Stdout
+					err:=cmd.Run()
+
+					if err!=nil{
+						fmt.Print("Error in exeuting program")
+					}
+				}else{
+ 					fmt.Print(command," not found")
+				}
 		}
 	}
 	
