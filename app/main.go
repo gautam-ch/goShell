@@ -54,7 +54,7 @@ func main() {
 				path,err:=exec.LookPath(statement)
 
 				if err==nil{
-					fmt.Println(statement,"is ",path)
+					fmt.Println(statement,"is",path)
 				}else{
  					fmt.Println(statement," not found")
 				}
