@@ -8,7 +8,13 @@ import (
 )
 
 func main() {
-	// Uncomment the code below to pass the first stage
+	
+
+	//set of builtin command
+	setBuiltIn:=make(map[string]struct{});
+	setBuiltIn["echo"]=struct{}{}
+	setBuiltIn["type"]=struct{}{}
+	setBuiltIn["exit"]=struct{}{}
 
 	for{
 	fmt.Print("$ ")
@@ -33,6 +39,16 @@ func main() {
 		}		
 		case "echo":{
              fmt.Print(statement)
+		}
+		case "type":{
+             _,ok:=setBuiltIn[statement]
+
+			 if ok{
+                fmt.Print(statement," is a shell builtin")
+			 } else {
+				fmt.Print(statement," not found")
+			 }
+
 		}
 		default:{
         	 fmt.Print(command,": command not found")
