@@ -4,8 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	// "os/exec"
-	"path/filepath"
+	"os/exec"
 	"strings"
 )
 
@@ -52,31 +51,13 @@ func main() {
 				statement:=strings.TrimSpace(statement);
 
 
-				path:=os.Getenv("PATH")
-				dirs:=strings.Split(path,";")
+				path,err:=exec.LookPath(statement)
 
-				for _,dir:=range dirs{
-					fullPath:=filepath.Join(dir,statement)+".exe"
-					
-					info,error:=os.Stat(fullPath)
-				
-					 if error==nil && !info.IsDir() {
-				         	fmt.Print(statement," is ",fullPath)		       
-							break 
-					 }
-
-				}
+				if err==nil{
+					fmt.Print(statement," is ",path)
+				}else{
  					fmt.Print(statement," not found")
-				     
-
-                
-				// path,err:=exec.LookPath(statement)
-
-				// if err==nil{
-				// 	fmt.Print(statement," is ",path)
-				// }else{
- 				// 	fmt.Print(statement," not found")
-				// }
+				}
 			 }
 
 		}
