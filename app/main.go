@@ -45,7 +45,7 @@ func main() {
              _,ok:=setBuiltIn[statement]
 
 			 if ok{
-                fmt.Println(statement," is a shell builtin")
+                fmt.Println(statement,"is a shell builtin")
 			 } else {
 
 				statement:=strings.TrimSpace(statement);
