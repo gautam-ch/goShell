@@ -38,6 +38,10 @@ func main() {
 
 	switch command{
 		case "cd":{
+			if statement=="~"{
+				 //windows:userprofile ,linux:home
+                 statement=os.Getenv("USERPROFILE")
+			}
 		    _,err:=os.Stat(statement)
 			
 			if err==nil{
