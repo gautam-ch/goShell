@@ -17,6 +17,7 @@ func main() {
 	setBuiltIn["type"]=struct{}{}
 	setBuiltIn["exit"]=struct{}{}
 	setBuiltIn["pwd"]=struct{}{}
+	setBuiltIn["cd"]=struct{}{}
 
 	for{
 	fmt.Print("$ ")
@@ -26,16 +27,30 @@ func main() {
 	
 	input,_ := reader.ReadString('\n');
 	
-
 	args:=strings.Fields(input);
 
 	command:=args[0];
 	arr:=args[1:]
 
 	statement:=strings.Join(arr, " ");
+	statement=strings.TrimSpace(statement);
 
 
 	switch command{
+		case "cd":{
+		    _,err:=os.Stat(statement)
+			
+			if err==nil{
+                  er:=os.Chdir(statement)
+
+				  if(er!=nil){
+					 fmt.Println("Unable to change dir")
+				  }
+			}else{
+                fmt.Println("cd:",statement+":","No such file or directory")
+			}
+			
+		}
 		case"pwd":{
 			path,err:=os.Getwd()
 			if(err!=nil){
@@ -55,10 +70,6 @@ func main() {
 			 if ok{
                 fmt.Println(statement,"is a shell builtin")
 			 } else {
-
-				statement:=strings.TrimSpace(statement);
-
-
 				path,err:=exec.LookPath(statement)
 
 				if err==nil{
