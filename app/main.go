@@ -40,7 +40,7 @@ func main() {
 		case "cd":{
 			if statement=="~"{
 				 //windows:userprofile ,linux:home
-                 statement=os.Getenv("USERPROFILE")
+                 statement=os.Getenv("HOME")
 			}
 		    _,err:=os.Stat(statement)
 			
