@@ -29,7 +29,7 @@ func main() {
 
 	switch command{
         case "exit":{
-             os.Exit(1)  
+             os.Exit(0)  
 		}		
 		case "echo":{
              fmt.Print(statement)
