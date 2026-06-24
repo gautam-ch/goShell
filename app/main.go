@@ -18,6 +18,9 @@ func main() {
 	
 	command,_ := reader.ReadString('\n');
 	command=strings.TrimSpace(command);
+	if command=="exit"{
+        os.Exit(1)
+	}
 	fmt.Print(command,": command not found")
 	fmt.Println();
 	}
