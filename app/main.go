@@ -56,7 +56,7 @@ func main() {
 				if err==nil{
 					fmt.Println(statement,"is",path)
 				}else{
- 					fmt.Println(statement," not found")
+ 					fmt.Println(statement,": not found")
 				}
 			 }
 
