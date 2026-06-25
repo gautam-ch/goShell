@@ -66,6 +66,14 @@ func main() {
              os.Exit(0)  
 		}		
 		case "echo":{
+			 if arr[0][0]=='\'' || strings.Contains(statement,"'") {
+				 cmdLen:=len(command)
+				 str:=input[cmdLen:]
+				 str=strings.TrimSuffix(str,"\n");
+				//  fmt.Println(str)
+                 commaSplit:=strings.Split(str, "'");
+				 statement=strings.Join(commaSplit,"")
+			 }
              fmt.Println(statement)
 		}
 		case "type":{
@@ -96,7 +104,7 @@ func main() {
 					err:=cmd.Run()
 
 					if err!=nil{
-						fmt.Println("Error in exeuting program")
+						fmt.Println("Error in executing program")
 					}
 				}else{
  					fmt.Println(command+":","not found")
