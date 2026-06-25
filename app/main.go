@@ -73,6 +73,7 @@ func main() {
 				//  fmt.Println(str)
                  commaSplit:=strings.Split(str, "'");
 				 statement=strings.Join(commaSplit,"")
+				 fmt.Println("inside")
 			 }
              fmt.Println(statement)
 		}
