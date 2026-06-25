@@ -12,11 +12,16 @@ func parse(input string)[] string{
 	 var args []string
 
 	 insideQuote:=false;
+	 insideDoubleQuote:=false;
 	 var currArg string
 
 	 for _,ch:= range input{
-          
-		if ch=='\'' {
+        if ch=='"' {
+            insideDoubleQuote=!insideDoubleQuote
+
+		}else if insideDoubleQuote{
+            currArg=currArg+string(ch) 
+		}else if ch=='\'' {
 			insideQuote=!insideQuote
 		}else if ch==' ' && !insideQuote{
 			  
