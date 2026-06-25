@@ -172,9 +172,9 @@ func main() {
 				if err==nil{
 					cmd:=exec.Command(command,arr...)
 					// fmt.Print(cmd)
+					cmd.Stderr=os.Stderr
 					if(ind==0){
 					  cmd.Stdout=os.Stdout
-					  cmd.Stderr=os.Stderr
 					}else{
 						cmd.Stdout=file
 					}
