@@ -61,7 +61,8 @@ func main() {
 	args := parse(input)
 
 	command := args[0]
-	statement:=strings.Join(args[1:]," ");
+	arr:=args[1:]
+	statement:=strings.Join(arr," ");
 	// fmt.Println("args:",statement)
 
 
@@ -123,7 +124,7 @@ func main() {
              	_,err:=exec.LookPath(command)
 
 				if err==nil{
-					cmd:=exec.Command(command,statement)
+					cmd:=exec.Command(command,arr...)
 					// fmt.Print(cmd)
 					cmd.Stdout=os.Stdout
 					err:=cmd.Run()
