@@ -174,13 +174,14 @@ func main() {
 					// fmt.Print(cmd)
 					if(ind==0){
 					  cmd.Stdout=os.Stdout
+					  cmd.Stderr=os.Stderr
 					}else{
 						cmd.Stdout=file
 					}
 					err:=cmd.Run()
 
 					if err!=nil{
-						fmt.Println("Error in executing program")
+						// fmt.Println("Error in executing program")
 					}
 				}else{
  					fmt.Println(command+":","not found")
