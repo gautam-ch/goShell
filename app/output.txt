@@ -1,6 +1,1 @@
-app
-codecrafters.yml
-go.mod
-go.sum
-README.md
-your_program.sh
+cat: dsfsd: No such file or directory

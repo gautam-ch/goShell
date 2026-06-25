@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func parse(input string) (args[]string,ind int){
+func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout bool){
 	 
 	 insideQuote:=false;
 	 insideDoubleQuote:=false;
@@ -24,6 +24,10 @@ func parse(input string) (args[]string,ind int){
 			   if(ch==1){
 				  i++;
 			   }
+			   if(input[i-1]=='2'){
+			   	doRedirectStderr=true
+			   }
+			   doRedirectStdout=true
 		}
 
 		if(ch=='\\'  && !insideQuote){
@@ -82,7 +86,7 @@ func main() {
 	
 	input = strings.TrimSpace(input)
 
-	args,ind:= parse(input)
+	args,ind,doRedirectStderr,doRedirectStdout:= parse(input)
 
 	sizeArgs:=len(args)
 
@@ -92,7 +96,7 @@ func main() {
 
 	if(ind!=0){
 		for i,str:=range args{
-			if(str==">" || str=="1>"){
+			if(str==">" || str=="1>" || str=="2>"){
                limit=i;
 			   break;
 			}
@@ -143,7 +147,7 @@ func main() {
              os.Exit(0)  
 		}		
 		case "echo":{
-			 if(ind!=0){
+			 if(doRedirectStdout){
                 fmt.Fprintln(file,statement)  
 			 }else{
                fmt.Println(statement)
@@ -172,8 +176,12 @@ func main() {
 				if err==nil{
 					cmd:=exec.Command(command,arr...)
 					// fmt.Print(cmd)
-					cmd.Stderr=os.Stderr
-					if(ind==0){
+					if(doRedirectStderr){
+                       cmd.Stderr=file
+					}else{
+					   cmd.Stderr=os.Stderr
+					}
+					if(doRedirectStdout){
 					  cmd.Stdout=os.Stdout
 					}else{
 						cmd.Stdout=file
