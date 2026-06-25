@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout bool){
+func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout,doAppend bool){
 	 
 	 insideQuote:=false;
 	 insideDoubleQuote:=false;
@@ -19,10 +19,12 @@ func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout
 	 for i:=0; i<size; i++{
 		ch:=input[i]
 
-		if (!insideQuote && !insideDoubleQuote ) && ( ch=='>' || (ch==1 && input[i+1]=='>')){
+		if (!insideQuote && !insideDoubleQuote ) &&  ch=='>' {
                ind=i;
-			   if(ch==1){
-				  i++;
+			   
+			   if(input[i+1]=='>'){
+				 doAppend=true
+				 i++
 			   }
 			   
 			   if(input[i-1]=='2'){
@@ -89,7 +91,7 @@ func main() {
 	
 	input = strings.TrimSpace(input)
 
-	args,ind,doRedirectStderr,doRedirectStdout:= parse(input)
+	args,ind,doRedirectStderr,doRedirectStdout,doAppend:= parse(input)
 
 	sizeArgs:=len(args)
 
@@ -106,7 +108,15 @@ func main() {
 		} 
 		fileName:=args[limit+1]
 		var err error
-		file,err=os.Create(fileName)
+		if(doAppend){
+			 file, err = os.OpenFile(
+				fileName,
+				os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+				0644,
+			 )
+		}else{
+			file,err=os.Create(fileName)
+		}
 
 			if(err!=nil){
 				fmt.Println("Error in creating file")
