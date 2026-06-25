@@ -24,10 +24,13 @@ func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout
 			   if(ch==1){
 				  i++;
 			   }
+			   
 			   if(input[i-1]=='2'){
 			   	doRedirectStderr=true
+			   }else{
+                  doRedirectStdout=true
 			   }
-			   doRedirectStdout=true
+			   
 		}
 
 		if(ch=='\\'  && !insideQuote){
