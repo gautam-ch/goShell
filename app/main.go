@@ -108,6 +108,7 @@ func main() {
 			if(err!=nil){
 				fmt.Println("Error in creating file")
 			}
+		defer file.Close()	
 	}
 
 	command := args[0]
