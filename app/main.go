@@ -68,12 +68,10 @@ func main() {
 		case "echo":{
 			 if arr[0][0]=='\'' || strings.Contains(statement,"'") {
 				 cmdLen:=len(command)
-				 str:=input[cmdLen:]
-				 str=strings.TrimSuffix(str,"\n");
-				//  fmt.Println(str)
+				 str:=strings.TrimSpace(input[cmdLen:])
                  commaSplit:=strings.Split(str, "'");
 				 statement=strings.Join(commaSplit,"")
-				 fmt.Println("inside")
+				 
 			 }
              fmt.Println(statement)
 		}
