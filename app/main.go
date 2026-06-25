@@ -99,9 +99,9 @@ func main() {
 
 	command := args[0]
 	arr:=args[1:limit]
-	fmt.Println("args:",args)
+	//fmt.Println("args:",args)
 	statement:=strings.Join(arr," ");
-	fmt.Println("statement:",statement)
+	//fmt.Println("statement:",statement)
 
 
 	switch command{
