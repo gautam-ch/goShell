@@ -67,8 +67,9 @@ func main() {
 
 	command := args[0]
 	arr:=args[1:]
+	// fmt.Println("args:",args)
 	statement:=strings.Join(arr," ");
-	// fmt.Println("args:",statement)
+	// fmt.Println("statement:",statement)
 
 
 	switch command{
@@ -101,11 +102,6 @@ func main() {
              os.Exit(0)  
 		}		
 		case "echo":{
-			 if strings.Contains(statement,"'") {
-                 commaSplit:=strings.Split(statement, "'");
-				 statement=strings.Join(commaSplit,"")
-				 
-			 }
              fmt.Println(statement)
 		}
 		case "type":{
