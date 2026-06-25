@@ -27,7 +27,7 @@ func parse(input string)[] string{
 			  }
 			  continue;
 		}
-        if ch=='"' {
+        if ch=='"' && !insideQuote {
             insideDoubleQuote=!insideDoubleQuote
 
 		}else if insideDoubleQuote{
