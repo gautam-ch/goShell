@@ -62,7 +62,7 @@ func main() {
 
 	command := args[0]
 	statement:=strings.Join(args[1:]," ");
-	fmt.Println("args:",statement)
+	// fmt.Println("args:",statement)
 
 
 	switch command{
