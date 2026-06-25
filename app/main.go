@@ -8,6 +8,35 @@ import (
 	"strings"
 )
 
+func parse(input string)[] string{
+	 var args []string
+
+	 insideQuote:=false;
+	 var currArg string
+
+	 for _,ch:= range input{
+          
+		if ch=='\'' {
+			insideQuote=!insideQuote
+		}else if ch==' ' && !insideQuote{
+			  
+			if currArg!=""{
+			  args=append(args,currArg) 
+              currArg="" 
+			}
+			
+		}else {
+			currArg=currArg+string(ch)
+		}
+	 }
+	 if(currArg!=""){
+		args=append(args,currArg)
+	 }
+
+	 return args
+
+}
+
 func main() {
 	
 
@@ -27,13 +56,13 @@ func main() {
 	
 	input,_ := reader.ReadString('\n');
 	
-	args:=strings.Fields(input);
+	input = strings.TrimSpace(input)
 
-	command:=args[0];
-	arr:=args[1:]
+	args := parse(input)
 
-	statement:=strings.Join(arr, " ");
-	statement=strings.TrimSpace(statement);
+	command := args[0]
+	statement:=strings.Join(args[1:]," ");
+	fmt.Println("args:",statement)
 
 
 	switch command{
@@ -66,10 +95,8 @@ func main() {
              os.Exit(0)  
 		}		
 		case "echo":{
-			 if arr[0][0]=='\'' || strings.Contains(statement,"'") {
-				 cmdLen:=len(command)
-				 str:=strings.TrimSpace(input[cmdLen:])
-                 commaSplit:=strings.Split(str, "'");
+			 if strings.Contains(statement,"'") {
+                 commaSplit:=strings.Split(statement, "'");
 				 statement=strings.Join(commaSplit,"")
 				 
 			 }
@@ -96,8 +123,7 @@ func main() {
              	_,err:=exec.LookPath(command)
 
 				if err==nil{
-                    
-					cmd:=exec.Command(command,arr...)
+					cmd:=exec.Command(command,statement)
 					// fmt.Print(cmd)
 					cmd.Stdout=os.Stdout
 					err:=cmd.Run()
