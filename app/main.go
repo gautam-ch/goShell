@@ -8,9 +8,8 @@ import (
 	"strings"
 )
 
-func parse(input string)[] string{
-	 var args []string
-
+func parse(input string) (args[]string,ind int){
+	 
 	 insideQuote:=false;
 	 insideDoubleQuote:=false;
 	 var currArg string
@@ -19,6 +18,13 @@ func parse(input string)[] string{
 
 	 for i:=0; i<size; i++{
 		ch:=input[i]
+
+		if (!insideQuote && !insideDoubleQuote ) && ( ch=='>' || (ch==1 && input[i+1]=='>')){
+               ind=i;
+			   if(ch==1){
+				  i++;
+			   }
+		}
 
 		if(ch=='\\'  && !insideQuote){
 			 if(insideDoubleQuote && input[i+1]=='"' || input[i]=='\\'){
@@ -51,7 +57,7 @@ func parse(input string)[] string{
 		args=append(args,currArg)
 	 }
 
-	 return args
+	 return
 
 }
 
@@ -76,13 +82,26 @@ func main() {
 	
 	input = strings.TrimSpace(input)
 
-	args := parse(input)
+	args,ind:= parse(input)
+
+	sizeArgs:=len(args)
+
+	limit:=sizeArgs
+
+	if(ind!=0){
+		for i,str:=range args{
+			if(str==">" || str=="1>"){
+               limit=i;
+			   break;
+			}
+		} 
+	}
 
 	command := args[0]
-	arr:=args[1:]
-	// fmt.Println("args:",args)
+	arr:=args[1:limit]
+	fmt.Println("args:",args)
 	statement:=strings.Join(arr," ");
-	// fmt.Println("statement:",statement)
+	fmt.Println("statement:",statement)
 
 
 	switch command{
@@ -115,7 +134,18 @@ func main() {
              os.Exit(0)  
 		}		
 		case "echo":{
-             fmt.Println(statement)
+			 if(ind!=0){
+				fileName:=args[limit+1]
+				file,err:=os.Create(fileName)
+
+				if(err!=nil){
+					fmt.Println("Error in creating file")
+					continue
+				}
+                fmt.Fprintln(file,statement)  
+			 }else{
+               fmt.Println(statement)
+			 }
 		}
 		case "type":{
              _,ok:=setBuiltIn[statement]
