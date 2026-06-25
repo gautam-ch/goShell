@@ -20,12 +20,14 @@ func parse(input string)[] string{
 	 for i:=0; i<size; i++{
 		ch:=input[i]
 
-		if(ch=='\\' && !insideDoubleQuote && !insideQuote){
+		if(ch=='\\'  && !insideQuote){
+			 if(insideDoubleQuote && input[i+1]=='"' || input[i]=='\\'){
               if i!=size-1{
 				    currArg=currArg+string(input[i+1])
 					i++;
 			  }
 			  continue;
+			 }
 		}
         if ch=='"' && !insideQuote {
             insideDoubleQuote=!insideDoubleQuote
