@@ -1,0 +1,28 @@
+# Codecrafters local files
+.codecrafters/
+your_program.sh
+codecrafters.yml
+
+# Go build artifacts
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Coverage and profiling
+coverage.out
+*.prof
+*.pprof
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
