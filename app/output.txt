@@ -1,1 +1,6 @@
-hello
+app
+codecrafters.yml
+go.mod
+go.sum
+README.md
+your_program.sh

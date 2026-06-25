@@ -88,6 +88,8 @@ func main() {
 
 	limit:=sizeArgs
 
+	var file *os.File
+
 	if(ind!=0){
 		for i,str:=range args{
 			if(str==">" || str=="1>"){
@@ -95,6 +97,13 @@ func main() {
 			   break;
 			}
 		} 
+		fileName:=args[limit+1]
+		var err error
+		file,err=os.Create(fileName)
+
+			if(err!=nil){
+				fmt.Println("Error in creating file")
+			}
 	}
 
 	command := args[0]
@@ -135,13 +144,6 @@ func main() {
 		}		
 		case "echo":{
 			 if(ind!=0){
-				fileName:=args[limit+1]
-				file,err:=os.Create(fileName)
-
-				if(err!=nil){
-					fmt.Println("Error in creating file")
-					continue
-				}
                 fmt.Fprintln(file,statement)  
 			 }else{
                fmt.Println(statement)
@@ -170,7 +172,11 @@ func main() {
 				if err==nil{
 					cmd:=exec.Command(command,arr...)
 					// fmt.Print(cmd)
-					cmd.Stdout=os.Stdout
+					if(ind==0){
+					  cmd.Stdout=os.Stdout
+					}else{
+						cmd.Stdout=file
+					}
 					err:=cmd.Run()
 
 					if err!=nil{
