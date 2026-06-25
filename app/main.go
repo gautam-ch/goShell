@@ -21,17 +21,19 @@ func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout
 
 		if (!insideQuote && !insideDoubleQuote ) &&  ch=='>' {
                ind=i;
+
+			   if(input[i-1]=='2'){
+			   	doRedirectStderr=true
+			   }else{
+                  doRedirectStdout=true
+			   }
 			   
 			   if(input[i+1]=='>'){
 				 doAppend=true
 				 i++
 			   }
 			   
-			   if(input[i-1]=='2'){
-			   	doRedirectStderr=true
-			   }else{
-                  doRedirectStdout=true
-			   }
+			  
 			   
 		}
 
