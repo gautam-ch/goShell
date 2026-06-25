@@ -108,7 +108,6 @@ func main() {
 			if(err!=nil){
 				fmt.Println("Error in creating file")
 			}
-		defer file.Close()	
 	}
 
 	command := args[0]
@@ -183,9 +182,9 @@ func main() {
 					   cmd.Stderr=os.Stderr
 					}
 					if(doRedirectStdout){
-					  cmd.Stdout=os.Stdout
+					    cmd.Stdout=file
 					}else{
-						cmd.Stdout=file
+						cmd.Stdout=os.Stdout
 					}
 					err:=cmd.Run()
 
