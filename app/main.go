@@ -144,7 +144,7 @@ func readInput()string{
 					break
 				}
 				case '\t':{
-					if multipleCompletionMode{
+					if multipleCompletionMode {
 							multipleCompletionMode=false
                             fmt.Printf("\r\n")
 							sort.Strings(exeList)
@@ -157,7 +157,7 @@ func readInput()string{
 							break
 					}
 					match:=false;
-					matchTotal:=0
+					var prefixList []string
 					
 					
 					str:=string(input)
@@ -190,21 +190,20 @@ func readInput()string{
 								if strings.HasPrefix(name,str) {
 									if size:=len(name);size<minLenPrefix {
 										minLenPrefix=size
-										minPrefix=strings.TrimSpace(name)
-										exeList=exeList[:0]
-										exeList=append(exeList, name)
+										minPrefix=name
+										prefixList=prefixList[:0]
+										prefixList=append(prefixList, name)
 									} else if size==minLenPrefix{
-										exeList=append(exeList, name)
+										prefixList=append(prefixList, name)
 									}
+									exeList=append(exeList, name)
                                     
-									matchTotal++;
-
 								}
 							}
 						}
 						
-						if size:=len(exeList);size==1 {
-							if matchTotal>1 {
+						if size:=len(prefixList);size==1 {
+							if len(exeList)>1 {
 								input = []byte(minPrefix)
 							} else {
 								input = []byte(minPrefix + " ")
@@ -213,11 +212,11 @@ func readInput()string{
                              
 						}else if size>1 {
 							
-							longestCommonPrefix:=exeList[0]
+							longestCommonPrefix:=prefixList[0]
 
 							for i:=1;i<size;i++{
 
-								longestCommonPrefix=lcp(longestCommonPrefix,exeList[i])
+								longestCommonPrefix=lcp(longestCommonPrefix,prefixList[i])
 							}
 							input=[]byte(longestCommonPrefix)
 							if(longestCommonPrefix!=str){
