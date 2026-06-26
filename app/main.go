@@ -115,7 +115,7 @@ func readInput()string{
 
 		  
 	  for{
-		    partialCompletionMode:=false
+		    // partialCompletionMode:=false
 	  		_,err:=os.Stdin.Read(buf)
 			if err!=nil { 
 				panic(err)
@@ -179,9 +179,9 @@ func readInput()string{
 										exeList=append(exeList, name)
 									} else if size==minLenPrefix{
 										exeList=append(exeList, name)
-										partialCompletionMode=true
+										// partialCompletionMode=true
 									}else{
-										partialCompletionMode=true
+										// partialCompletionMode=true
 									}
 
 								}
