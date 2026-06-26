@@ -87,6 +87,9 @@ func readInput()string{
 
 
       buf := make([]byte, 1)
+
+	  multipleCompletionMode:=false
+	  var exeList []string
       
 	  for{
 	  		_,err:=os.Stdin.Read(buf)
@@ -115,6 +118,19 @@ func readInput()string{
 				}
 				case '\t':{
 					match:=false;
+					if multipleCompletionMode{
+							multipleCompletionMode=false
+                            fmt.Printf("\r\n")
+							fmt.Println(strings.Join(exeList,"  "))
+
+							exeList=exeList[:0]
+                            
+							fmt.Printf("\r\n")
+							
+							fmt.Printf("\r$ %s",input)
+
+							break
+					}
 					str:=string(input)
 					if strings.HasPrefix("echo",str) {
 						
@@ -125,8 +141,10 @@ func readInput()string{
 						input=[]byte{'e','x','i','t',' '}
 						match=true
 					}else{
-						  
+						
 						dirs:=filepath.SplitList(os.Getenv("PATH"))
+
+						
 
 						for _,path:=range dirs{
 							
@@ -139,14 +157,18 @@ func readInput()string{
 
 								name:=entry.Name()
 
-								if(strings.HasPrefix(name,str)){
-									
-									input=[]byte(name+" ")
-									match=true
-									break
+								if strings.HasPrefix(name,str) {
+									exeList=append(exeList, name)
 								}
 							}
-							if match { break}
+						}
+						
+						if size:=len(exeList);size==1 {
+							input=[]byte(exeList[0]+" ")
+							match=true
+                             
+						}else if size>1 {
+							multipleCompletionMode=true;
 						}
 
 					}
