@@ -139,10 +139,11 @@ func readInput()string{
       buf := make([]byte, 1)
 
 	//   multipleCompletionMode:=false
-	   partialCompletionMode:=false
+	 
 	  var exeList []string
       
 	  for{
+		    partialCompletionMode:=false
 	  		_,err:=os.Stdin.Read(buf)
 			if err!=nil { 
 				panic(err)
