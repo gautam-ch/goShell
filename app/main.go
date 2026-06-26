@@ -108,6 +108,7 @@ func readInput()string{
 				}
 				case '\r','\n':{
 					isNewLine=true
+					fmt.Println()
 					break
 				}
 				case '\t':{
