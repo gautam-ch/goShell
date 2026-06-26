@@ -212,7 +212,7 @@ func readInput()string{
 								if strings.HasPrefix(name,str) {
 									if size:=len(name);size<minLenPrefix {
 										minLenPrefix=size
-										minPrefix=name
+										minPrefix=strings.TrimSpace(name)
 										exeList=exeList[:0]
 										exeList=append(exeList, name)
 									} else if size==minLenPrefix{
