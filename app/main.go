@@ -2,11 +2,13 @@ package main
 
 import (
 	// "bufio"
-	"golang.org/x/term"
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+
+	"golang.org/x/term"
 )
 
 func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout,doAppend bool){
@@ -113,14 +115,40 @@ func readInput()string{
 				}
 				case '\t':{
 					match:=false;
-					if strings.HasPrefix("echo",string(input)) {
+					str:=string(input)
+					if strings.HasPrefix("echo",str) {
 						
 						input=[]byte{'e','c','h','o',' '}
 						
 						match=true
-					}else if strings.HasPrefix("exit",string(input)){
+					}else if strings.HasPrefix("exit",str){
 						input=[]byte{'e','x','i','t',' '}
 						match=true
+					}else{
+						  
+						dirs:=filepath.SplitList(os.Getenv("PATH"))
+
+						for _,path:=range dirs{
+							
+							entries,err:=os.ReadDir(path)
+							 if(err!=nil){
+								continue
+							 }
+						
+							 for _,entry:=range entries{
+
+								name:=entry.Name()
+
+								if(strings.HasPrefix(name,str)){
+									
+									input=[]byte(name+" ")
+									match=true
+									break
+								}
+							}
+							if match { break}
+						}
+
 					}
 
 					if match{
