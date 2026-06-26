@@ -1,7 +1,8 @@
 package main
 
 import (
-	"bufio"
+	// "bufio"
+	"golang.org/x/term"
 	"fmt"
 	"os"
 	"os/exec"
@@ -72,6 +73,71 @@ func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout
 
 }
 
+func readInput()string{
+	  var input []byte
+	  oldState,err:=term.MakeRaw(int(os.Stdin.Fd()))
+
+	  if err!=nil {
+		panic(err)
+	  }
+
+	  defer term.Restore(int(os.Stdin.Fd()),oldState)
+
+
+      buf := make([]byte, 1)
+      
+	  for{
+	  		_,err:=os.Stdin.Read(buf)
+			if err!=nil { 
+				panic(err)
+			}
+			ch:=buf[0]
+			isNewLine:=false
+
+			switch ch{
+				case 127,'\b':{
+					if len(input)>0 {
+						input=input[:len(input)-1]
+						fmt.Printf("\b \b")
+					}
+					
+				}
+				case 3:{
+					fmt.Println("^C")
+					os.Exit(0)
+				}
+				case '\r','\n':{
+					isNewLine=true
+					break
+				}
+				case '\t':{
+					match:=false;
+					if strings.HasPrefix("echo",string(input)) {
+						
+						input=[]byte{'e','c','h','o',' '}
+						
+						match=true
+					}else if strings.HasPrefix("exit",string(input)){
+						input=[]byte{'e','x','i','t',' '}
+						match=true
+					}
+
+					if match{
+						fmt.Printf("\r$ %s",input)
+					}
+				}
+				default:{
+					input=append(input,ch)
+					fmt.Printf("%c",ch)
+				}
+			}
+			if(isNewLine){
+                break
+			}
+	  }
+	  return string(input)
+}
+
 func main() {
 	
 
@@ -87,9 +153,15 @@ func main() {
 	fmt.Print("$ ")
 
 	// Wait for user input
-	reader := bufio.NewReader(os.Stdin)
+	// reader := bufio.NewReader(os.Stdin)
 	
-	input,_ := reader.ReadString('\n');
+	// input,_ := reader.ReadString('\n');
+
+	//now we read user input one key at a time
+	
+	input:=readInput()
+	// fmt.Println("input:",input)
+
 	
 	input = strings.TrimSpace(input)
 
