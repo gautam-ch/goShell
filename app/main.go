@@ -114,6 +114,9 @@ func readInput()string{
 
       buf := make([]byte, 1)
 
+	  multipleCompletionMode:=false
+	  var exeList []string
+
 		  
 	  for{
 		     
@@ -123,8 +126,6 @@ func readInput()string{
 			}
 			ch:=buf[0]
 			isNewLine:=false
-			multipleCompletionMode:=false
-			var exeList []string
 
 			switch ch{
 				case 127,'\b':{
