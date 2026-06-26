@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"golang.org/x/term"
@@ -121,11 +122,12 @@ func readInput()string{
 					if multipleCompletionMode{
 							multipleCompletionMode=false
                             fmt.Printf("\r\n")
+							sort.Strings(exeList)
 							fmt.Println(strings.Join(exeList,"  "))
 
 							exeList=exeList[:0]
                             
-							fmt.Printf("$ %s",input)
+							fmt.Printf("\r$ %s",input)
 
 							break
 					}
