@@ -158,6 +158,7 @@ func readInput()string{
 							break
 					}
 					match:=false;
+					prefixCount:=0
 					var prefixList []string
 					
 					
@@ -197,6 +198,7 @@ func readInput()string{
 									} else if size==minLenPrefix{
 										prefixList=append(prefixList, name)
 									}
+									prefixCount++
 									exeList=append(exeList, name)
                                     
 								}
@@ -204,7 +206,7 @@ func readInput()string{
 						}
 						
 						if size:=len(prefixList);size==1 {
-							if len(exeList)>1 {
+							if prefixCount>1 {
 								input = []byte(minPrefix)
 							} else {
 								input = []byte(minPrefix + " ")
