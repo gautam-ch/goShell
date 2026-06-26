@@ -125,6 +125,8 @@ func readInput()string{
 
 					if match{
 						fmt.Printf("\r$ %s",input)
+					}else{
+                        fmt.Printf("\x07")
 					}
 				}
 				default:{
