@@ -12,52 +12,27 @@ import (
 	"golang.org/x/term"
 )
 
-func reverse(str string) string{
+// func reverse(str string) string{
 	  
-	r:=[]rune(str)
+// 	r:=[]rune(str)
 
-	for i,j:=0,len(r)-1;i<j;i,j=i+1,j-1 {
+// 	for i,j:=0,len(r)-1;i<j;i,j=i+1,j-1 {
 		 
-		r[i],r[j]=r[j],r[i]
-	}
+// 		r[i],r[j]=r[j],r[i]
+// 	}
 
-	return string(r)
-}
+// 	return string(r)
+// }
 
-func lcp(first,second string) string{
-    if first==second { return first }
+func lcp(a,b string) string{
+    if a==b { return a }
 
-	size:=len(first)
-
-	 dp:=make([][]int,size+1)
-
-	 for i:=1;i<=size;i++{
-
-		 for j:=1;j<=size;j++{
-			  
-			  if first[i]==second[j] {
-				     dp[i][j]=dp[i-1][j-1]+1
-			  }else{
-				   dp[i][j]=max(dp[i][j-1],dp[i-1][j])
-			  }
-		 }
-	 }
-     
-	 var str strings.Builder
-	 i:=size
-	 j:=size
-	 for i>0 && j>0 {
-		   
-		 if first[i]==second[j] {
-			  str.WriteByte(first[i])
-		 }else if dp[i-1][j]>=dp[i][j-1] {
-              i--;
-		 }else{
-             j--;
-		 }
-	 }
-
-	 return reverse(str.String())
+	 n := min(len(a), len(b))
+    i := 0
+    for i < n && a[i] == b[i] {
+        i++
+    }
+    return a[:i]
 	
 }
 
@@ -138,10 +113,7 @@ func readInput()string{
 
       buf := make([]byte, 1)
 
-	//   multipleCompletionMode:=false
-	 
-	  var exeList []string
-      
+		  
 	  for{
 		    partialCompletionMode:=false
 	  		_,err:=os.Stdin.Read(buf)
@@ -170,6 +142,7 @@ func readInput()string{
 				}
 				case '\t':{
 					match:=false;
+					var exeList []string
 					// if multipleCompletionMode{
 					// 		multipleCompletionMode=false
                     //         fmt.Printf("\r\n")
