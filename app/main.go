@@ -139,6 +139,7 @@ func readInput()string{
       buf := make([]byte, 1)
 
 	//   multipleCompletionMode:=false
+	   partialCompletionMode:=false
 	  var exeList []string
       
 	  for{
@@ -215,6 +216,8 @@ func readInput()string{
 										exeList=append(exeList, name)
 									} else if size==minLenPrefix{
 										exeList=append(exeList, name)
+									}else{
+										partialCompletionMode=true
 									}
 
 								}
@@ -222,7 +225,11 @@ func readInput()string{
 						}
 						
 						if size:=len(exeList);size==1 {
-							input=[]byte(minPrefix+" ")
+							if partialCompletionMode {
+								input = []byte(minPrefix)
+							} else {
+								input = []byte(minPrefix + " ")
+							}
 							match=true
                              
 						}else if size>1 {
