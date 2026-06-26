@@ -3,14 +3,63 @@ package main
 import (
 	// "bufio"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"golang.org/x/term"
 )
+
+func reverse(str string) string{
+	  
+	r:=[]rune(str)
+
+	for i,j:=0,len(r)-1;i<j;i,j=i+1,j-1 {
+		 
+		r[i],r[j]=r[j],r[i]
+	}
+
+	return string(r)
+}
+
+func lcp(first,second string) string{
+    if first==second { return first }
+
+	size:=len(first)
+
+	 dp:=make([][]int,size+1)
+
+	 for i:=1;i<=size;i++{
+
+		 for j:=1;j<=size;j++{
+			  
+			  if first[i]==second[j] {
+				     dp[i][j]=dp[i-1][j-1]+1
+			  }else{
+				   dp[i][j]=max(dp[i][j-1],dp[i-1][j])
+			  }
+		 }
+	 }
+     
+	 var str strings.Builder
+	 i:=size
+	 j:=size
+	 for i>0 && j>0 {
+		   
+		 if first[i]==second[j] {
+			  str.WriteByte(first[i])
+		 }else if dp[i-1][j]>=dp[i][j-1] {
+              i--;
+		 }else{
+             j--;
+		 }
+	 }
+
+	 return reverse(str.String())
+	
+}
 
 func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout,doAppend bool){
 	 
@@ -89,7 +138,7 @@ func readInput()string{
 
       buf := make([]byte, 1)
 
-	  multipleCompletionMode:=false
+	//   multipleCompletionMode:=false
 	  var exeList []string
       
 	  for{
@@ -119,18 +168,18 @@ func readInput()string{
 				}
 				case '\t':{
 					match:=false;
-					if multipleCompletionMode{
-							multipleCompletionMode=false
-                            fmt.Printf("\r\n")
-							sort.Strings(exeList)
-							fmt.Println(strings.Join(exeList,"  "))
+					// if multipleCompletionMode{
+					// 		multipleCompletionMode=false
+                    //         fmt.Printf("\r\n")
+					// 		sort.Strings(exeList)
+					// 		fmt.Println(strings.Join(exeList,"  "))
 
-							exeList=exeList[:0]
+					// 		exeList=exeList[:0]
                             
-							fmt.Printf("\r$ %s",input)
+					// 		fmt.Printf("\r$ %s",input)
 
-							break
-					}
+					// 		break
+					// }
 					str:=string(input)
 					if strings.HasPrefix("echo",str) {
 						
@@ -144,7 +193,8 @@ func readInput()string{
 						
 						dirs:=filepath.SplitList(os.Getenv("PATH"))
 
-						
+						minLenPrefix:=math.MaxInt
+						var minPrefix string
 
 						for _,path:=range dirs{
 							
@@ -158,17 +208,34 @@ func readInput()string{
 								name:=entry.Name()
 
 								if strings.HasPrefix(name,str) {
-									exeList=append(exeList, name)
+									if size:=len(name);size<minLenPrefix {
+										minLenPrefix=size
+										minPrefix=name
+										exeList=exeList[:0]
+										exeList=append(exeList, name)
+									} else if size==minLenPrefix{
+										exeList=append(exeList, name)
+									}
+
 								}
 							}
 						}
 						
 						if size:=len(exeList);size==1 {
-							input=[]byte(exeList[0]+" ")
+							input=[]byte(minPrefix+" ")
 							match=true
                              
 						}else if size>1 {
-							multipleCompletionMode=true;
+							// multipleCompletionMode=true;
+
+							longestCommonPrefix:=exeList[0]
+
+							for i:=1;i<size;i++{
+
+								longestCommonPrefix=lcp(longestCommonPrefix,exeList[i])
+							}
+							input=[]byte(longestCommonPrefix)
+							match=true
 						}
 
 					}
