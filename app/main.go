@@ -115,7 +115,7 @@ func readInput()string{
 
 		  
 	  for{
-		    // partialCompletionMode:=false
+		     
 	  		_,err:=os.Stdin.Read(buf)
 			if err!=nil { 
 				panic(err)
@@ -142,6 +142,7 @@ func readInput()string{
 				}
 				case '\t':{
 					match:=false;
+					matchTotal:=0
 					var exeList []string
 					
 					str:=string(input)
@@ -179,21 +180,20 @@ func readInput()string{
 										exeList=append(exeList, name)
 									} else if size==minLenPrefix{
 										exeList=append(exeList, name)
-										// partialCompletionMode=true
-									}else{
-										// partialCompletionMode=true
 									}
+                                    
+									matchTotal++;
 
 								}
 							}
 						}
 						
 						if size:=len(exeList);size==1 {
-							// if partialCompletionMode {
+							if matchTotal>1 {
 								input = []byte(minPrefix)
-							// } else {
-								// input = []byte(minPrefix + " ")
-							// }
+							} else {
+								input = []byte(minPrefix + " ")
+							}
 							match=true
                              
 						}else if size>1 {
