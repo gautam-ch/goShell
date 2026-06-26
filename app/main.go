@@ -217,6 +217,7 @@ func readInput()string{
 										exeList=append(exeList, name)
 									} else if size==minLenPrefix{
 										exeList=append(exeList, name)
+										partialCompletionMode=true
 									}else{
 										partialCompletionMode=true
 									}
