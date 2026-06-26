@@ -143,18 +143,7 @@ func readInput()string{
 				case '\t':{
 					match:=false;
 					var exeList []string
-					// if multipleCompletionMode{
-					// 		multipleCompletionMode=false
-                    //         fmt.Printf("\r\n")
-					// 		sort.Strings(exeList)
-					// 		fmt.Println(strings.Join(exeList,"  "))
-
-					// 		exeList=exeList[:0]
-                            
-					// 		fmt.Printf("\r$ %s",input)
-
-					// 		break
-					// }
+					
 					str:=string(input)
 					if strings.HasPrefix("echo",str) {
 						
@@ -200,16 +189,15 @@ func readInput()string{
 						}
 						
 						if size:=len(exeList);size==1 {
-							if partialCompletionMode {
+							// if partialCompletionMode {
 								input = []byte(minPrefix)
-							} else {
-								input = []byte(minPrefix + " ")
-							}
+							// } else {
+								// input = []byte(minPrefix + " ")
+							// }
 							match=true
                              
 						}else if size>1 {
-							// multipleCompletionMode=true;
-
+							
 							longestCommonPrefix:=exeList[0]
 
 							for i:=1;i<size;i++{
