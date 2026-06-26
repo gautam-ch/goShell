@@ -7,17 +7,18 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"golang.org/x/term"
 )
 
 // func reverse(str string) string{
-	  
+
 // 	r:=[]rune(str)
 
 // 	for i,j:=0,len(r)-1;i<j;i,j=i+1,j-1 {
-		 
+
 // 		r[i],r[j]=r[j],r[i]
 // 	}
 
@@ -122,6 +123,8 @@ func readInput()string{
 			}
 			ch:=buf[0]
 			isNewLine:=false
+			multipleCompletionMode:=false
+			var exeList []string
 
 			switch ch{
 				case 127,'\b':{
@@ -141,9 +144,21 @@ func readInput()string{
 					break
 				}
 				case '\t':{
+					if multipleCompletionMode{
+							multipleCompletionMode=false
+                            fmt.Printf("\r\n")
+							sort.Strings(exeList)
+							fmt.Println(strings.Join(exeList,"  "))
+
+							exeList=exeList[:0]
+                            
+							fmt.Printf("\r$ %s",input)
+
+							break
+					}
 					match:=false;
 					matchTotal:=0
-					var exeList []string
+					
 					
 					str:=string(input)
 					if strings.HasPrefix("echo",str) {
@@ -205,7 +220,11 @@ func readInput()string{
 								longestCommonPrefix=lcp(longestCommonPrefix,exeList[i])
 							}
 							input=[]byte(longestCommonPrefix)
-							match=true
+							if(longestCommonPrefix!=str){
+								match=true
+							}else{
+								 multipleCompletionMode=true
+							}
 						}
 
 					}
