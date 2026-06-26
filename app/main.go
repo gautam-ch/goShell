@@ -125,9 +125,7 @@ func readInput()string{
 
 							exeList=exeList[:0]
                             
-							fmt.Printf("\r\n")
-							
-							fmt.Printf("\r$ %s",input)
+							fmt.Printf("$ %s",input)
 
 							break
 					}
