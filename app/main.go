@@ -259,9 +259,6 @@ func readInput() string {
 
 							longestCommonPrefix = lcp(longestCommonPrefix, exeList[i])
 						}
-						  if _,ok:=dirMap[longestCommonPrefix]; ok {
-                             longestCommonPrefix=longestCommonPrefix+"/"
-						  }
 						   copyInput = []byte(longestCommonPrefix)
 
 						
