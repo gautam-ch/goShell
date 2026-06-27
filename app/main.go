@@ -126,6 +126,7 @@ func readInput() string {
 
 	multipleCompletionMode := false
 	var exeList []string
+	var orgInput []byte
 
 	for {
 
@@ -166,14 +167,14 @@ func readInput() string {
 
 					exeList = exeList[:0]
 
-					fmt.Printf("\r$ %s", input)
+					fmt.Printf("\r$ %s", orgInput)
 
 					break
 				}
 				match := false
 				var str string
 				commandCompletionMode:=true
-				orgInput:=input
+				orgInput = append([]byte(nil), input...)
 				var dirs [] string
 				doAppendDir:=false
 
@@ -221,9 +222,7 @@ func readInput() string {
 							continue
 						}
 						isStrEmpty:=len(str)==0
-						// if isStrEmpty {
-						// 	fmt.Println(entries)
-						// }
+	
 
 						for _, entry := range entries {
 
