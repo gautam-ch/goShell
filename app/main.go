@@ -231,8 +231,8 @@ func readInput() string {
 							if isStrEmpty || strings.HasPrefix(name, str) {
 							   
 								if isDir {
-									dirMap[name]=struct{}{}
 									name=name+"/"
+									dirMap[name]=struct{}{}
 								}
 								exeList = append(exeList, name)
 								
@@ -244,9 +244,6 @@ func readInput() string {
 					if size := len(exeList); size == 1 {
 						minPrefix:=exeList[0]
 						_,ok:=dirMap[minPrefix];
-						if ok {
-							minPrefix=minPrefix+"/"
-						}
 						if  ok  {
 							copyInput = []byte(minPrefix)
 						} else {
