@@ -163,13 +163,11 @@ func readInput() string {
 					fmt.Printf("\r\n")
 					sort.Strings(exeList)
 					fmt.Println(strings.Join(exeList, "  "))
-
-					exeList = exeList[:0]
-
 					fmt.Printf("\r$ %s",input)
 
 					break
 				}
+				exeList = exeList[:0]
 				match := false
 				var str string
 				commandCompletionMode:=true
@@ -202,14 +200,10 @@ func readInput() string {
 					} else{
 						dir,base,appendDir:=splitPath(str)
 						doAppendDir=appendDir
-						
-						
-						if strings.HasSuffix(str, "/") {
-							dir = str
-							base = ""
-						}
+										
 						str=base
 						dirs=append(dirs, dir)
+						// fmt.Println(str,dir)
 					}
 
 					dirMap := make(map[string]struct{})
@@ -221,6 +215,7 @@ func readInput() string {
 							continue
 						}
 						isStrEmpty:=len(str)==0
+						// fmt.Println(isStrEmpty,entries)
 	
 
 						for _, entry := range entries {
@@ -243,6 +238,7 @@ func readInput() string {
 
 					if size := len(exeList); size == 1 {
 						minPrefix:=exeList[0]
+						// fmt.Println(minPrefix)
 						_,ok:=dirMap[minPrefix];
 						if  ok  {
 							copyInput = []byte(minPrefix)
@@ -283,6 +279,7 @@ func readInput() string {
 						copyInput=append(input,copyInput...)
 					    fmt.Printf("\r$ %s", copyInput)
 					}
+					input=append(input[:0],copyInput... )
 				} else {
 					fmt.Printf("\x07")
 				}
