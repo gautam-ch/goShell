@@ -25,6 +25,16 @@ import (
 // 	return string(r)
 // }
 
+func splitPath(token string) (dir, base string) {
+	idx := strings.LastIndex(token, "/")
+
+	if idx == -1 {
+		return ".", token
+	}
+
+	return token[:idx+1], token[idx+1:]
+}
+
 func lcp(a, b string) string {
 	if a == b {
 		return a
@@ -167,6 +177,7 @@ func readInput() string {
 				var prefixList []string
 				commandCompletionMode:=true
 				orgInput:=input
+				var dirs [] string
 
 				if lastTokenIndexStart==0 {
                     str = string(input)   
@@ -186,14 +197,13 @@ func readInput() string {
 					match = true
 				} else {
 
-					var dirs [] string
+					
 
 					if commandCompletionMode {
 					  dirs = filepath.SplitList(os.Getenv("PATH"))
 					} else{
-						dir := filepath.Dir(str)
-						base := filepath.Base(str)
-
+						dir,base:=splitPath(str)
+						
 						if strings.HasSuffix(str, "/") {
 							dir = str
 							base = ""
@@ -263,7 +273,8 @@ func readInput() string {
 					if commandCompletionMode {				
 						fmt.Printf("\r$ %s", input)
 					} else{
-						input=append(orgInput[:lastTokenIndexStart],input...)
+						orgInput = append(orgInput[:lastTokenIndexStart],[]byte(dirs[0])... )
+						input=append(orgInput,input...)
 					    fmt.Printf("\r$ %s", input)
 					}
 				} else {
