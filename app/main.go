@@ -3,7 +3,6 @@ package main
 import (
 	// "bufio"
 	"fmt"
-	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -172,9 +171,7 @@ func readInput() string {
 					break
 				}
 				match := false
-				prefixCount := 0
 				var str string
-				var prefixList []string
 				commandCompletionMode:=true
 				orgInput:=input
 				var dirs [] string
@@ -215,8 +212,6 @@ func readInput() string {
 						dirs=append(dirs, dir)
 					}
 
-					minLenPrefix := math.MaxInt
-					var minPrefix string
 					dirMap := make(map[string]struct{})
 
 					for _, path := range dirs {
@@ -237,16 +232,6 @@ func readInput() string {
 
 							if isStrEmpty || strings.HasPrefix(name, str) {
 							   
-								if size := len(name); size < minLenPrefix && !isStrEmpty {
-									minLenPrefix = size
-									minPrefix = name
-									prefixList = prefixList[:0]
-									prefixList = append(prefixList, name)
-								} else if size == minLenPrefix {
-									prefixList = append(prefixList, name)
-								}
-							   
-								prefixCount++
 								if isDir {
 									dirMap[name]=struct{}{}
 									name=name+"/"
@@ -258,12 +243,13 @@ func readInput() string {
 						}
 					}
 
-					if size := len(prefixList); size == 1 {
+					if size := len(exeList); size == 1 {
+						minPrefix:=exeList[0]
 						_,ok:=dirMap[minPrefix];
 						if ok {
 							minPrefix=minPrefix+"/"
 						}
-						if prefixCount > 1 || ok  {
+						if  ok  {
 							input = []byte(minPrefix)
 						} else {
 							input = []byte(minPrefix + " ")
@@ -272,11 +258,11 @@ func readInput() string {
 
 					} else if size > 1 {
                         
-						longestCommonPrefix := prefixList[0]
+						longestCommonPrefix := exeList[0]
 
 						for i := 1; i < size; i++ {
 
-							longestCommonPrefix = lcp(longestCommonPrefix, prefixList[i])
+							longestCommonPrefix = lcp(longestCommonPrefix, exeList[i])
 						}
 						  if _,ok:=dirMap[longestCommonPrefix]; ok {
                              longestCommonPrefix=longestCommonPrefix+"/"
@@ -289,8 +275,6 @@ func readInput() string {
 						} else {
 							multipleCompletionMode = true
 						}
-					} else if size==0 {
-						multipleCompletionMode=true
 					}
 
 				}
