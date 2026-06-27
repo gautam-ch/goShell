@@ -25,14 +25,14 @@ import (
 // 	return string(r)
 // }
 
-func splitPath(token string) (dir, base string) {
+func splitPath(token string) (dir, base string,doAppendDir bool) {
 	idx := strings.LastIndex(token, "/")
 
 	if idx == -1 {
-		return ".", token
+		return ".", token,false
 	}
 
-	return token[:idx+1], token[idx+1:]
+	return token[:idx+1], token[idx+1:],true
 }
 
 func lcp(a, b string) string {
@@ -178,6 +178,7 @@ func readInput() string {
 				commandCompletionMode:=true
 				orgInput:=input
 				var dirs [] string
+				doAppendDir:=false
 
 				if lastTokenIndexStart==0 {
                     str = string(input)   
@@ -202,7 +203,9 @@ func readInput() string {
 					if commandCompletionMode {
 					  dirs = filepath.SplitList(os.Getenv("PATH"))
 					} else{
-						dir,base:=splitPath(str)
+						dir,base,appendDir:=splitPath(str)
+						doAppendDir=appendDir
+						
 						
 						if strings.HasSuffix(str, "/") {
 							dir = str
@@ -273,7 +276,11 @@ func readInput() string {
 					if commandCompletionMode {				
 						fmt.Printf("\r$ %s", input)
 					} else{
-						orgInput = append(orgInput[:lastTokenIndexStart],[]byte(dirs[0])... )
+						if doAppendDir {
+						 orgInput = append(orgInput[:lastTokenIndexStart],[]byte(dirs[0])... )
+						} else{
+						 orgInput = orgInput[:lastTokenIndexStart]	
+						}
 						input=append(orgInput,input...)
 					    fmt.Printf("\r$ %s", input)
 					}
