@@ -236,7 +236,8 @@ func readInput() string {
 							isDir:=entry.IsDir();
 
 							if isStrEmpty || strings.HasPrefix(name, str) {
-								if size := len(name); size < minLenPrefix {
+							   
+								if size := len(name); size < minLenPrefix && !isStrEmpty {
 									minLenPrefix = size
 									minPrefix = name
 									prefixList = prefixList[:0]
@@ -244,6 +245,7 @@ func readInput() string {
 								} else if size == minLenPrefix {
 									prefixList = append(prefixList, name)
 								}
+							   
 								prefixCount++
 								if isDir {
 									dirMap[name]=struct{}{}
@@ -269,7 +271,7 @@ func readInput() string {
 						match = true
 
 					} else if size > 1 {
-
+                        
 						longestCommonPrefix := prefixList[0]
 
 						for i := 1; i < size; i++ {
@@ -287,6 +289,8 @@ func readInput() string {
 						} else {
 							multipleCompletionMode = true
 						}
+					} else if size==0 {
+						multipleCompletionMode=true
 					}
 
 				}
