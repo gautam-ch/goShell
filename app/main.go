@@ -387,7 +387,7 @@ func main() {
               size:=len(flags)
 
 			  if(size>0) {
-				  if(flags[0]=="p"){
+				  if(flags[0]=="-p"){
 					  fmt.Println("complete:",statement+":","no completion specification")
 				  }
 			  }
