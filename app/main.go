@@ -244,6 +244,7 @@ func readInput() string {
 							copyInput = []byte(minPrefix)
 						} else {
 							copyInput = []byte(minPrefix + " ")
+							changeTokenIndex=true
 						}
 						match = true
 
