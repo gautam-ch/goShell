@@ -24,14 +24,14 @@ import (
 // 	return string(r)
 // }
 
-func splitPath(token string) (dir, base string,doAppendDir bool) {
+func splitPath(token string) (dir, base string, doAppendDir bool) {
 	idx := strings.LastIndex(token, "/")
 
 	if idx == -1 {
-		return ".", token,false
+		return ".", token, false
 	}
 
-	return token[:idx+1], token[idx+1:],true
+	return token[:idx+1], token[idx+1:], true
 }
 
 func lcp(a, b string) string {
@@ -121,8 +121,8 @@ func readInput() string {
 	defer term.Restore(int(os.Stdin.Fd()), oldState)
 
 	buf := make([]byte, 1)
-	lastTokenIndexStart:=0
-	changeTokenIndex:=false
+	lastTokenIndexStart := 0
+	changeTokenIndex := false
 
 	multipleCompletionMode := false
 	var exeList []string
@@ -163,27 +163,26 @@ func readInput() string {
 					fmt.Printf("\r\n")
 					sort.Strings(exeList)
 					fmt.Println(strings.Join(exeList, "  "))
-					fmt.Printf("\r$ %s",input)
+					fmt.Printf("\r$ %s", input)
 
 					break
 				}
 				exeList = exeList[:0]
 				match := false
 				var str string
-				commandCompletionMode:=true
+				commandCompletionMode := true
 				copyInput := append([]byte(nil), input...)
-				var dirs [] string
-				doAppendDir:=false
+				var dirs []string
+				doAppendDir := false
 
-				if lastTokenIndexStart==0 {
-                    str = string(input)   
-				} else{
-					str=string(input[lastTokenIndexStart:])
-					commandCompletionMode=false
+				if lastTokenIndexStart == 0 {
+					str = string(input)
+				} else {
+					str = string(input[lastTokenIndexStart:])
+					commandCompletionMode = false
 				}
 
-				
-				if commandCompletionMode &&  strings.HasPrefix("echo", str) {
+				if commandCompletionMode && strings.HasPrefix("echo", str) {
 
 					copyInput = []byte{'e', 'c', 'h', 'o', ' '}
 
@@ -193,16 +192,14 @@ func readInput() string {
 					match = true
 				} else {
 
-					
-
 					if commandCompletionMode {
-					  dirs = filepath.SplitList(os.Getenv("PATH"))
-					} else{
-						dir,base,appendDir:=splitPath(str)
-						doAppendDir=appendDir
-										
-						str=base
-						dirs=append(dirs, dir)
+						dirs = filepath.SplitList(os.Getenv("PATH"))
+					} else {
+						dir, base, appendDir := splitPath(str)
+						doAppendDir = appendDir
+
+						str = base
+						dirs = append(dirs, dir)
 						// fmt.Println(str,dir)
 					}
 
@@ -214,51 +211,48 @@ func readInput() string {
 						if err != nil {
 							continue
 						}
-						isStrEmpty:=len(str)==0
+						isStrEmpty := len(str) == 0
 						// fmt.Println(isStrEmpty,entries)
-	
 
 						for _, entry := range entries {
 
 							name := entry.Name()
-							isDir:=entry.IsDir();
+							isDir := entry.IsDir()
 
 							if isStrEmpty || strings.HasPrefix(name, str) {
-							   
+
 								if isDir {
-									name=name+"/"
-									dirMap[name]=struct{}{}
+									name = name + "/"
+									dirMap[name] = struct{}{}
 								}
 								exeList = append(exeList, name)
-								
 
 							}
 						}
 					}
 
 					if size := len(exeList); size == 1 {
-						minPrefix:=exeList[0]
+						minPrefix := exeList[0]
 						// fmt.Println(minPrefix)
-						_,ok:=dirMap[minPrefix];
-						if  ok  {
+						_, ok := dirMap[minPrefix]
+						if ok {
 							copyInput = []byte(minPrefix)
 						} else {
 							copyInput = []byte(minPrefix + " ")
-							changeTokenIndex=true
+							changeTokenIndex = true
 						}
 						match = true
 
 					} else if size > 1 {
-                        
+
 						longestCommonPrefix := exeList[0]
 
 						for i := 1; i < size; i++ {
 
 							longestCommonPrefix = lcp(longestCommonPrefix, exeList[i])
 						}
-						   copyInput = []byte(longestCommonPrefix)
+						copyInput = []byte(longestCommonPrefix)
 
-						
 						if longestCommonPrefix != str {
 							match = true
 						} else {
@@ -269,34 +263,34 @@ func readInput() string {
 				}
 
 				if match {
-					if commandCompletionMode {				
+					if commandCompletionMode {
 						fmt.Printf("\r$ %s", copyInput)
-					} else{
+					} else {
 						if doAppendDir {
-						 input = append(input[:lastTokenIndexStart],[]byte(dirs[0])... )
-						} else{
-						 input = input[:lastTokenIndexStart]	
+							input = append(input[:lastTokenIndexStart], []byte(dirs[0])...)
+						} else {
+							input = input[:lastTokenIndexStart]
 						}
-						copyInput=append(input,copyInput...)
-					    fmt.Printf("\r$ %s", copyInput)
+						copyInput = append(input, copyInput...)
+						fmt.Printf("\r$ %s", copyInput)
 					}
-					input=append(input[:0],copyInput... )
+					input = append(input[:0], copyInput...)
 				} else {
 					fmt.Printf("\x07")
 				}
 			}
 		default:
 			{
-				input = append(input, ch)				
+				input = append(input, ch)
 				fmt.Printf("%c", ch)
 
-				if ch==' '{
-                      lastTokenIndexStart=len(input);
-					  changeTokenIndex=true
-				}else{
+				if ch == ' ' {
+					lastTokenIndexStart = len(input)
+					changeTokenIndex = true
+				} else {
 					if changeTokenIndex {
-						lastTokenIndexStart=len(input)-1;
-						changeTokenIndex=false
+						lastTokenIndexStart = len(input) - 1
+						changeTokenIndex = false
 					}
 				}
 			}
@@ -317,6 +311,7 @@ func main() {
 	setBuiltIn["exit"] = struct{}{}
 	setBuiltIn["pwd"] = struct{}{}
 	setBuiltIn["cd"] = struct{}{}
+	setBuiltIn["complete"] = struct{}{}
 
 	for {
 		fmt.Print("$ ")
