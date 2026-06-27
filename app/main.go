@@ -24,6 +24,19 @@ import (
 // 	return string(r)
 // }
 
+func getFlags(limit int,args []string) (arr,flags []string){
+      
+	  for i:=1;i<limit;i++ {
+           
+		  if strings.HasPrefix(args[i],"-") {
+			    flags=append(flags, args[i])
+		  } else{
+			  arr = append(arr, args[i])
+		  }
+	  }
+	  return
+}
+
 func splitPath(token string) (dir, base string, doAppendDir bool) {
 	idx := strings.LastIndex(token, "/")
 
@@ -48,7 +61,7 @@ func lcp(a, b string) string {
 
 }
 
-func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectStdout, doAppend bool,flags []string) {
+func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectStdout, doAppend bool) {
 
 	insideQuote := false
 	insideDoubleQuote := false
@@ -58,21 +71,6 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 
 	for i := 0; i < size; i++ {
 		ch := input[i]
-
-		if (!insideDoubleQuote && !insideQuote && ch=='-'){
-			 var flag strings.Builder
-			 i++
-			 ch=input[i]
-			 for i<size && ch!=' ' {
-                  flag.WriteByte(ch)
-				  i++;
-				 if i<size{
-				  ch=input[i]
-				 }
-			 }
-			 flags=append(flags, flag.String())
-		}
-		if i==size {break}
 
 		if (!insideQuote && !insideDoubleQuote) && ch == '>' {
 			ind = i
@@ -343,7 +341,7 @@ func main() {
 
 		input = strings.TrimSpace(input)
 
-		args, ind, doRedirectStderr, doRedirectStdout, doAppend,flags := parse(input)
+		args, ind, doRedirectStderr, doRedirectStdout, doAppend := parse(input)
 
 		sizeArgs := len(args)
 
@@ -376,8 +374,11 @@ func main() {
 		}
 
 		command := args[0]
-		arr := args[1:limit]
+
+		arr,flags:=getFlags(limit,args)
+		// arr := args[1:limit]
 		//fmt.Println("args:",args)
+
 		statement := strings.Join(arr, " ")
 		//fmt.Println("statement:",statement)
 
