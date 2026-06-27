@@ -48,7 +48,7 @@ func lcp(a, b string) string {
 
 }
 
-func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectStdout, doAppend bool) {
+func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectStdout, doAppend bool,flags []string) {
 
 	insideQuote := false
 	insideDoubleQuote := false
@@ -58,6 +58,19 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 
 	for i := 0; i < size; i++ {
 		ch := input[i]
+
+		if (!insideDoubleQuote && !insideQuote && ch=='-'){
+			 var flag strings.Builder
+			 i++
+			 ch=input[i]
+			 for i<size && ch!=' ' {
+                  flag.WriteByte(ch)
+				  i++;   
+				  ch=input[i]
+			 }
+			 flags=append(flags, flag.String())
+		}
+		if i==size {break}
 
 		if (!insideQuote && !insideDoubleQuote) && ch == '>' {
 			ind = i
@@ -328,7 +341,7 @@ func main() {
 
 		input = strings.TrimSpace(input)
 
-		args, ind, doRedirectStderr, doRedirectStdout, doAppend := parse(input)
+		args, ind, doRedirectStderr, doRedirectStdout, doAppend,flags := parse(input)
 
 		sizeArgs := len(args)
 
@@ -367,6 +380,15 @@ func main() {
 		//fmt.Println("statement:",statement)
 
 		switch command {
+		case "complete":{
+              size:=len(flags)
+
+			  if(size>0) {
+				  if(flags[0]=="p"){
+					  fmt.Println("complete:",statement+":","no completion specification")
+				  }
+			  }
+		}			
 		case "cd":
 			{
 				if statement == "~" {
