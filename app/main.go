@@ -217,6 +217,7 @@ func readInput() string {
 
 					minLenPrefix := math.MaxInt
 					var minPrefix string
+					dirMap := make(map[string]struct{})
 
 					for _, path := range dirs {
 
@@ -224,12 +225,17 @@ func readInput() string {
 						if err != nil {
 							continue
 						}
+						isStrEmpty:=len(str)==0
+						// if isStrEmpty {
+						// 	fmt.Println(entries)
+						// }
 
 						for _, entry := range entries {
 
 							name := entry.Name()
+							isDir:=entry.IsDir();
 
-							if strings.HasPrefix(name, str) {
+							if isStrEmpty || strings.HasPrefix(name, str) {
 								if size := len(name); size < minLenPrefix {
 									minLenPrefix = size
 									minPrefix = name
@@ -239,14 +245,23 @@ func readInput() string {
 									prefixList = append(prefixList, name)
 								}
 								prefixCount++
+								if isDir {
+									dirMap[name]=struct{}{}
+									name=name+"/"
+								}
 								exeList = append(exeList, name)
+								
 
 							}
 						}
 					}
 
 					if size := len(prefixList); size == 1 {
-						if prefixCount > 1 {
+						_,ok:=dirMap[minPrefix];
+						if ok {
+							minPrefix=minPrefix+"/"
+						}
+						if prefixCount > 1 || ok  {
 							input = []byte(minPrefix)
 						} else {
 							input = []byte(minPrefix + " ")
@@ -261,7 +276,11 @@ func readInput() string {
 
 							longestCommonPrefix = lcp(longestCommonPrefix, prefixList[i])
 						}
+						  if _,ok:=dirMap[longestCommonPrefix]; ok {
+                             longestCommonPrefix=longestCommonPrefix+"/"
+						  }
 						   input = []byte(longestCommonPrefix)
+
 						
 						if longestCommonPrefix != str {
 							match = true
@@ -294,7 +313,8 @@ func readInput() string {
 				fmt.Printf("%c", ch)
 
 				if ch==' '{
-					changeTokenIndex=true
+                      lastTokenIndexStart=len(input);
+					  changeTokenIndex=true
 				}else{
 					if changeTokenIndex {
 						lastTokenIndexStart=len(input)-1;
