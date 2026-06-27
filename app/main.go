@@ -126,7 +126,6 @@ func readInput() string {
 
 	multipleCompletionMode := false
 	var exeList []string
-	var orgInput []byte
 
 	for {
 
@@ -167,14 +166,14 @@ func readInput() string {
 
 					exeList = exeList[:0]
 
-					fmt.Printf("\r$ %s", orgInput)
+					fmt.Printf("\r$ %s",input)
 
 					break
 				}
 				match := false
 				var str string
 				commandCompletionMode:=true
-				orgInput = append([]byte(nil), input...)
+				copyInput := append([]byte(nil), input...)
 				var dirs [] string
 				doAppendDir:=false
 
@@ -188,11 +187,11 @@ func readInput() string {
 				
 				if commandCompletionMode &&  strings.HasPrefix("echo", str) {
 
-					input = []byte{'e', 'c', 'h', 'o', ' '}
+					copyInput = []byte{'e', 'c', 'h', 'o', ' '}
 
 					match = true
 				} else if commandCompletionMode && strings.HasPrefix("exit", str) {
-					input = []byte{'e', 'x', 'i', 't', ' '}
+					copyInput = []byte{'e', 'x', 'i', 't', ' '}
 					match = true
 				} else {
 
@@ -249,9 +248,9 @@ func readInput() string {
 							minPrefix=minPrefix+"/"
 						}
 						if  ok  {
-							input = []byte(minPrefix)
+							copyInput = []byte(minPrefix)
 						} else {
-							input = []byte(minPrefix + " ")
+							copyInput = []byte(minPrefix + " ")
 						}
 						match = true
 
@@ -266,7 +265,7 @@ func readInput() string {
 						  if _,ok:=dirMap[longestCommonPrefix]; ok {
                              longestCommonPrefix=longestCommonPrefix+"/"
 						  }
-						   input = []byte(longestCommonPrefix)
+						   copyInput = []byte(longestCommonPrefix)
 
 						
 						if longestCommonPrefix != str {
@@ -280,15 +279,15 @@ func readInput() string {
 
 				if match {
 					if commandCompletionMode {				
-						fmt.Printf("\r$ %s", input)
+						fmt.Printf("\r$ %s", copyInput)
 					} else{
 						if doAppendDir {
-						 orgInput = append(orgInput[:lastTokenIndexStart],[]byte(dirs[0])... )
+						 input = append(input[:lastTokenIndexStart],[]byte(dirs[0])... )
 						} else{
-						 orgInput = orgInput[:lastTokenIndexStart]	
+						 input = input[:lastTokenIndexStart]	
 						}
-						input=append(orgInput,input...)
-					    fmt.Printf("\r$ %s", input)
+						copyInput=append(input,copyInput...)
+					    fmt.Printf("\r$ %s", copyInput)
 					}
 				} else {
 					fmt.Printf("\x07")
@@ -296,7 +295,7 @@ func readInput() string {
 			}
 		default:
 			{
-				input = append(input, ch)
+				input = append(input, ch)				
 				fmt.Printf("%c", ch)
 
 				if ch==' '{
