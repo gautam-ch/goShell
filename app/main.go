@@ -25,375 +25,421 @@ import (
 // 	return string(r)
 // }
 
-func lcp(a,b string) string{
-    if a==b { return a }
+func lcp(a, b string) string {
+	if a == b {
+		return a
+	}
 
-	 n := min(len(a), len(b))
-    i := 0
-    for i < n && a[i] == b[i] {
-        i++
-    }
-    return a[:i]
-	
+	n := min(len(a), len(b))
+	i := 0
+	for i < n && a[i] == b[i] {
+		i++
+	}
+	return a[:i]
+
 }
 
-func parse(input string) (args[]string,ind int,doRedirectStderr,doRedirectStdout,doAppend bool){
-	 
-	 insideQuote:=false;
-	 insideDoubleQuote:=false;
-	 var currArg string
-     
-	 size:=len(input)
+func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectStdout, doAppend bool) {
 
-	 for i:=0; i<size; i++{
-		ch:=input[i]
+	insideQuote := false
+	insideDoubleQuote := false
+	var currArg string
 
-		if (!insideQuote && !insideDoubleQuote ) &&  ch=='>' {
-               ind=i;
+	size := len(input)
 
-			   if(input[i-1]=='2'){
-			   	doRedirectStderr=true
-			   }else{
-                  doRedirectStdout=true
-			   }
-			   
-			   if(input[i+1]=='>'){
-				 doAppend=true
-				 i++
-			   }
-			   
-			  
-			   
-		}
+	for i := 0; i < size; i++ {
+		ch := input[i]
 
-		if(ch=='\\'  && !insideQuote){
-			 if(insideDoubleQuote && input[i+1]=='"' || input[i]=='\\'){
-              if i!=size-1{
-				    currArg=currArg+string(input[i+1])
-					i++;
-			  }
-			  continue;
-			 }
-		}
-        if ch=='"' && !insideQuote {
-            insideDoubleQuote=!insideDoubleQuote
+		if (!insideQuote && !insideDoubleQuote) && ch == '>' {
+			ind = i
 
-		}else if insideDoubleQuote{
-            currArg=currArg+string(ch) 
-		}else if ch=='\'' {
-			insideQuote=!insideQuote
-		}else if ch==' ' && !insideQuote{
-			  
-			if currArg!=""{
-			  args=append(args,currArg) 
-              currArg="" 
+			if input[i-1] == '2' {
+				doRedirectStderr = true
+			} else {
+				doRedirectStdout = true
 			}
-			
-		}else {
-			currArg=currArg+string(ch)
-		}
-	 }
-	 if(currArg!=""){
-		args=append(args,currArg)
-	 }
 
-	 return
+			if input[i+1] == '>' {
+				doAppend = true
+				i++
+			}
+
+		}
+
+		if ch == '\\' && !insideQuote {
+			if insideDoubleQuote && input[i+1] == '"' || input[i] == '\\' {
+				if i != size-1 {
+					currArg = currArg + string(input[i+1])
+					i++
+				}
+				continue
+			}
+		}
+		if ch == '"' && !insideQuote {
+			insideDoubleQuote = !insideDoubleQuote
+
+		} else if insideDoubleQuote {
+			currArg = currArg + string(ch)
+		} else if ch == '\'' {
+			insideQuote = !insideQuote
+		} else if ch == ' ' && !insideQuote {
+
+			if currArg != "" {
+				args = append(args, currArg)
+				currArg = ""
+			}
+
+		} else {
+			currArg = currArg + string(ch)
+		}
+	}
+	if currArg != "" {
+		args = append(args, currArg)
+	}
+
+	return
 
 }
 
-func readInput()string{
-	  var input []byte
-	  oldState,err:=term.MakeRaw(int(os.Stdin.Fd()))
+func readInput() string {
+	var input []byte
+	oldState, err := term.MakeRaw(int(os.Stdin.Fd()))
 
-	  if err!=nil {
+	if err != nil {
 		panic(err)
-	  }
+	}
 
-	  defer term.Restore(int(os.Stdin.Fd()),oldState)
+	defer term.Restore(int(os.Stdin.Fd()), oldState)
 
+	buf := make([]byte, 1)
+	lastTokenIndexStart:=0
+	changeTokenIndex:=false
 
-      buf := make([]byte, 1)
+	multipleCompletionMode := false
+	var exeList []string
 
-	  multipleCompletionMode:=false
-	  var exeList []string
+	for {
 
-		  
-	  for{
-		     
-	  		_,err:=os.Stdin.Read(buf)
-			if err!=nil { 
-				panic(err)
+		_, err := os.Stdin.Read(buf)
+		if err != nil {
+			panic(err)
+		}
+		ch := buf[0]
+		isNewLine := false
+
+		switch ch {
+		case 127, '\b':
+			{
+				if len(input) > 0 {
+					input = input[:len(input)-1]
+					fmt.Printf("\b \b")
+				}
+
 			}
-			ch:=buf[0]
-			isNewLine:=false
-
-			switch ch{
-				case 127,'\b':{
-					if len(input)>0 {
-						input=input[:len(input)-1]
-						fmt.Printf("\b \b")
-					}
-					
-				}
-				case 3:{
-					fmt.Println("^C")
-					os.Exit(0)
-				}
-				case '\r','\n':{
-					isNewLine=true
+		case 3:
+			{
+				fmt.Println("^C")
+				os.Exit(0)
+			}
+		case '\r', '\n':
+			{
+				isNewLine = true
+				fmt.Printf("\r\n")
+				break
+			}
+		case '\t':
+			{
+				if multipleCompletionMode {
+					multipleCompletionMode = false
 					fmt.Printf("\r\n")
+					sort.Strings(exeList)
+					fmt.Println(strings.Join(exeList, "  "))
+
+					exeList = exeList[:0]
+
+					fmt.Printf("\r$ %s", input)
+
 					break
 				}
-				case '\t':{
-					if multipleCompletionMode {
-							multipleCompletionMode=false
-                            fmt.Printf("\r\n")
-							sort.Strings(exeList)
-							fmt.Println(strings.Join(exeList,"  "))
+				match := false
+				prefixCount := 0
+				var str string
+				var prefixList []string
+				commandCompletionMode:=true
+				orgInput:=input
 
-							exeList=exeList[:0]
-                            
-							fmt.Printf("\r$ %s",input)
+				if lastTokenIndexStart==0 {
+                    str = string(input)   
+				} else{
+					str=string(input[lastTokenIndexStart:])
+					commandCompletionMode=false
+				}
 
-							break
+				
+				if commandCompletionMode &&  strings.HasPrefix("echo", str) {
+
+					input = []byte{'e', 'c', 'h', 'o', ' '}
+
+					match = true
+				} else if commandCompletionMode && strings.HasPrefix("exit", str) {
+					input = []byte{'e', 'x', 'i', 't', ' '}
+					match = true
+				} else {
+
+					var dirs [] string
+
+					if commandCompletionMode {
+					  dirs = filepath.SplitList(os.Getenv("PATH"))
+					} else{
+						dir := filepath.Dir(str)
+						base := filepath.Base(str)
+
+						if strings.HasSuffix(str, "/") {
+							dir = str
+							base = ""
+						}
+						str=base
+						dirs=append(dirs, dir)
 					}
-					match:=false;
-					prefixCount:=0
-					var prefixList []string
-					
-					
-					str:=string(input)
-					if strings.HasPrefix("echo",str) {
-						
-						input=[]byte{'e','c','h','o',' '}
-						
-						match=true
-					}else if strings.HasPrefix("exit",str){
-						input=[]byte{'e','x','i','t',' '}
-						match=true
-					}else{
-						
-						dirs:=filepath.SplitList(os.Getenv("PATH"))
 
-						minLenPrefix:=math.MaxInt
-						var minPrefix string
+					minLenPrefix := math.MaxInt
+					var minPrefix string
 
-						for _,path:=range dirs{
-							
-							entries,err:=os.ReadDir(path)
-							 if(err!=nil){
-								continue
-							 }
-						
-							 for _,entry:=range entries{
+					for _, path := range dirs {
 
-								name:=entry.Name()
+						entries, err := os.ReadDir(path)
+						if err != nil {
+							continue
+						}
 
-								if strings.HasPrefix(name,str) {
-									if size:=len(name);size<minLenPrefix {
-										minLenPrefix=size
-										minPrefix=name
-										prefixList=prefixList[:0]
-										prefixList=append(prefixList, name)
-									} else if size==minLenPrefix{
-										prefixList=append(prefixList, name)
-									}
-									prefixCount++
-									exeList=append(exeList, name)
-                                    
+						for _, entry := range entries {
+
+							name := entry.Name()
+
+							if strings.HasPrefix(name, str) {
+								if size := len(name); size < minLenPrefix {
+									minLenPrefix = size
+									minPrefix = name
+									prefixList = prefixList[:0]
+									prefixList = append(prefixList, name)
+								} else if size == minLenPrefix {
+									prefixList = append(prefixList, name)
 								}
+								prefixCount++
+								exeList = append(exeList, name)
+
 							}
 						}
+					}
+
+					if size := len(prefixList); size == 1 {
+						if prefixCount > 1 {
+							input = []byte(minPrefix)
+						} else {
+							input = []byte(minPrefix + " ")
+						}
+						match = true
+
+					} else if size > 1 {
+
+						longestCommonPrefix := prefixList[0]
+
+						for i := 1; i < size; i++ {
+
+							longestCommonPrefix = lcp(longestCommonPrefix, prefixList[i])
+						}
+						   input = []byte(longestCommonPrefix)
 						
-						if size:=len(prefixList);size==1 {
-							if prefixCount>1 {
-								input = []byte(minPrefix)
-							} else {
-								input = []byte(minPrefix + " ")
-							}
-							match=true
-                             
-						}else if size>1 {
-							
-							longestCommonPrefix:=prefixList[0]
-
-							for i:=1;i<size;i++{
-
-								longestCommonPrefix=lcp(longestCommonPrefix,prefixList[i])
-							}
-							input=[]byte(longestCommonPrefix)
-							if(longestCommonPrefix!=str){
-								match=true
-							}else{
-								 multipleCompletionMode=true
-							}
+						if longestCommonPrefix != str {
+							match = true
+						} else {
+							multipleCompletionMode = true
 						}
-
 					}
 
-					if match{
-						fmt.Printf("\r$ %s",input)
-					}else{
-                        fmt.Printf("\x07")
+				}
+
+				if match {
+					if commandCompletionMode {				
+						fmt.Printf("\r$ %s", input)
+					} else{
+						input=append(orgInput[:lastTokenIndexStart],input...)
+					    fmt.Printf("\r$ %s", input)
+					}
+				} else {
+					fmt.Printf("\x07")
+				}
+			}
+		default:
+			{
+				input = append(input, ch)
+				fmt.Printf("%c", ch)
+
+				if ch==' '{
+					changeTokenIndex=true
+				}else{
+					if changeTokenIndex {
+						lastTokenIndexStart=len(input)-1;
+						changeTokenIndex=false
 					}
 				}
-				default:{
-					input=append(input,ch)
-					fmt.Printf("%c",ch)
-				}
 			}
-			if(isNewLine){
-                break
-			}
-	  }
-	  return string(input)
+		}
+		if isNewLine {
+			break
+		}
+	}
+	return string(input)
 }
 
 func main() {
-	
 
 	//set of builtin command
-	setBuiltIn:=make(map[string]struct{});
-	setBuiltIn["echo"]=struct{}{}
-	setBuiltIn["type"]=struct{}{}
-	setBuiltIn["exit"]=struct{}{}
-	setBuiltIn["pwd"]=struct{}{}
-	setBuiltIn["cd"]=struct{}{}
+	setBuiltIn := make(map[string]struct{})
+	setBuiltIn["echo"] = struct{}{}
+	setBuiltIn["type"] = struct{}{}
+	setBuiltIn["exit"] = struct{}{}
+	setBuiltIn["pwd"] = struct{}{}
+	setBuiltIn["cd"] = struct{}{}
 
-	for{
-	fmt.Print("$ ")
+	for {
+		fmt.Print("$ ")
 
-	// Wait for user input
-	// reader := bufio.NewReader(os.Stdin)
-	
-	// input,_ := reader.ReadString('\n');
+		// Wait for user input
+		// reader := bufio.NewReader(os.Stdin)
 
-	//now we read user input one key at a time
-	
-	input:=readInput()
-	// fmt.Println("input:",input)
+		// input,_ := reader.ReadString('\n');
 
-	
-	input = strings.TrimSpace(input)
+		//now we read user input one key at a time
 
-	args,ind,doRedirectStderr,doRedirectStdout,doAppend:= parse(input)
+		input := readInput()
+		// fmt.Println("input:",input)
 
-	sizeArgs:=len(args)
+		input = strings.TrimSpace(input)
 
-	limit:=sizeArgs
+		args, ind, doRedirectStderr, doRedirectStdout, doAppend := parse(input)
 
-	var file *os.File
+		sizeArgs := len(args)
 
-	if(ind!=0){
-		for i,str:=range args{
-			if(str==">" || str=="1>" || str=="2>"){
-               limit=i;
-			   break;
+		limit := sizeArgs
+
+		var file *os.File
+
+		if ind != 0 {
+			for i, str := range args {
+				if str == ">" || str == "1>" || str == "2>" {
+					limit = i
+					break
+				}
 			}
-		} 
-		fileName:=args[limit+1]
-		var err error
-		if(doAppend){
-			 file, err = os.OpenFile(
-				fileName,
-				os.O_CREATE|os.O_WRONLY|os.O_APPEND,
-				0644,
-			 )
-		}else{
-			file,err=os.Create(fileName)
-		}
+			fileName := args[limit+1]
+			var err error
+			if doAppend {
+				file, err = os.OpenFile(
+					fileName,
+					os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+					0644,
+				)
+			} else {
+				file, err = os.Create(fileName)
+			}
 
-			if(err!=nil){
+			if err != nil {
 				fmt.Println("Error in creating file")
 			}
-	}
-
-	command := args[0]
-	arr:=args[1:limit]
-	//fmt.Println("args:",args)
-	statement:=strings.Join(arr," ");
-	//fmt.Println("statement:",statement)
-
-
-	switch command{
-		case "cd":{
-			if statement=="~"{
-				 //windows:userprofile ,linux:home
-                 statement=os.Getenv("HOME")
-			}
-		    _,err:=os.Stat(statement)
-			
-			if err==nil{
-                  er:=os.Chdir(statement)
-
-				  if(er!=nil){
-					 fmt.Println("Unable to change dir")
-				  }
-			}else{
-                fmt.Println("cd:",statement+":","No such file or directory")
-			}
-			
 		}
-		case"pwd":{
-			path,err:=os.Getwd()
-			if(err!=nil){
-				fmt.Println("Error in getting pwd")
-			}
-			fmt.Println(path)
-		}
-        case "exit":{
-             os.Exit(0)  
-		}		
-		case "echo":{
-			 if(doRedirectStdout){
-                fmt.Fprintln(file,statement)  
-			 }else{
-               fmt.Println(statement)
-			 }
-		}
-		case "type":{
-             _,ok:=setBuiltIn[statement]
 
-			 if ok{
-                fmt.Println(statement,"is a shell builtin")
-			 } else {
-				path,err:=exec.LookPath(statement)
+		command := args[0]
+		arr := args[1:limit]
+		//fmt.Println("args:",args)
+		statement := strings.Join(arr, " ")
+		//fmt.Println("statement:",statement)
 
-				if err==nil{
-					fmt.Println(statement,"is",path)
-				}else{
- 					fmt.Println(statement+":","not found")
+		switch command {
+		case "cd":
+			{
+				if statement == "~" {
+					//windows:userprofile ,linux:home
+					statement = os.Getenv("HOME")
 				}
-			 }
+				_, err := os.Stat(statement)
 
-		}
-		default:{
+				if err == nil {
+					er := os.Chdir(statement)
 
-             	_,err:=exec.LookPath(command)
+					if er != nil {
+						fmt.Println("Unable to change dir")
+					}
+				} else {
+					fmt.Println("cd:", statement+":", "No such file or directory")
+				}
 
-				if err==nil{
-					cmd:=exec.Command(command,arr...)
+			}
+		case "pwd":
+			{
+				path, err := os.Getwd()
+				if err != nil {
+					fmt.Println("Error in getting pwd")
+				}
+				fmt.Println(path)
+			}
+		case "exit":
+			{
+				os.Exit(0)
+			}
+		case "echo":
+			{
+				if doRedirectStdout {
+					fmt.Fprintln(file, statement)
+				} else {
+					fmt.Println(statement)
+				}
+			}
+		case "type":
+			{
+				_, ok := setBuiltIn[statement]
+
+				if ok {
+					fmt.Println(statement, "is a shell builtin")
+				} else {
+					path, err := exec.LookPath(statement)
+
+					if err == nil {
+						fmt.Println(statement, "is", path)
+					} else {
+						fmt.Println(statement+":", "not found")
+					}
+				}
+
+			}
+		default:
+			{
+
+				_, err := exec.LookPath(command)
+
+				if err == nil {
+					cmd := exec.Command(command, arr...)
 					// fmt.Print(cmd)
-					if(doRedirectStderr){
-                       cmd.Stderr=file
-					}else{
-					   cmd.Stderr=os.Stderr
+					if doRedirectStderr {
+						cmd.Stderr = file
+					} else {
+						cmd.Stderr = os.Stderr
 					}
-					if(doRedirectStdout){
-					    cmd.Stdout=file
-					}else{
-						cmd.Stdout=os.Stdout
+					if doRedirectStdout {
+						cmd.Stdout = file
+					} else {
+						cmd.Stdout = os.Stdout
 					}
-					err:=cmd.Run()
+					err := cmd.Run()
 
-					if err!=nil{
+					if err != nil {
 						// fmt.Println("Error in executing program")
 					}
-				}else{
- 					fmt.Println(command+":","not found")
+				} else {
+					fmt.Println(command+":", "not found")
 				}
+			}
 		}
-	}
-	
+
 	}
 }
