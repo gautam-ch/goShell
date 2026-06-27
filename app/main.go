@@ -65,8 +65,10 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 			 ch=input[i]
 			 for i<size && ch!=' ' {
                   flag.WriteByte(ch)
-				  i++;   
+				  i++;
+				 if i<size{
 				  ch=input[i]
+				 }
 			 }
 			 flags=append(flags, flag.String())
 		}
