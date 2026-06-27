@@ -315,7 +315,13 @@ func readInput() string {
 	return string(input)
 }
 
+
 func main() {
+
+
+	//map of complete builtin command scripts
+
+	mapCompleteScripts := make(map[string][]string)
 
 	//set of builtin command
 	setBuiltIn := make(map[string]struct{})
@@ -387,8 +393,19 @@ func main() {
               size:=len(flags)
 
 			  if(size>0) {
-				  if(flags[0]=="-p"){
-					  fmt.Println("complete:",statement+":","no completion specification")
+				  if flags[0]=="-C" {
+                         mapCompleteScripts[arr[1]]=append(mapCompleteScripts[arr[1]],arr[0])
+
+				  } else if(flags[0]=="-p"){
+					  scripts,ok:=mapCompleteScripts[arr[0]]
+
+					  if ok {
+						  
+						 fmt.Println("complete -C","'"+scripts[0]+"'",arr[0])
+						   
+					  } else{
+					    fmt.Println("complete:",statement+":","no completion specification")
+					  }
 				  }
 			  }
 		}			
