@@ -388,7 +388,7 @@ type Job struct{
 }
 
 var nextJobId int
-var jobs []Job
+var jobs []*Job
 
 func main() {
 
@@ -476,11 +476,16 @@ func main() {
 				}
 				 
 			   fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
+			}
+			newJobs:=jobs[:0]
 
-			   if  strings.HasPrefix(job.status,"Done") {
-                     jobs=append(jobs[:i],jobs[i+1:]... )
+			for _,job:=range jobs{
+
+				 if  strings.HasPrefix(job.status,"Done") {
+                     newJobs = append(newJobs, job)
 				}
 			}
+			jobs=newJobs
 		}			
 		case "complete":
 			{
@@ -601,7 +606,7 @@ func main() {
 							cmd: command+" " +statement,
 							status: "Running                 ",
 						 }
-						 jobs=append(jobs, *job)
+						 jobs=append(jobs, job)
 
 						 go func (job *Job) {
 							err:=cmd.Wait()
