@@ -363,11 +363,11 @@ func readInput() string {
 
 //map of complete builtin command scripts
  var mapCompleteScripts map[string][]string
-//  mapCompleteScripts = make(map[string][]string)
+
 
 func main() {
 
-
+     mapCompleteScripts = make(map[string][]string)
 	
 
 	//set of builtin command
