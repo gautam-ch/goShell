@@ -203,7 +203,8 @@ func readInput() string {
 
                 scriptCompleteMode:=false
 				if command!="" {
-					scripts,ok:=mapCompleteScripts[command]
+					scripts,ok:=mapCompleteScripts[strings.TrimSpace(command)]
+					// fmt.Println("inside command",scripts,command)
 				
 					if ok {
 				       
@@ -218,6 +219,7 @@ func readInput() string {
 							}
 
 							candidates := strings.Fields(string(out))
+							// fmt.Println("candidates",candidates)
 
 							for _, name := range candidates {
 
@@ -230,6 +232,7 @@ func readInput() string {
 					  }
 					  if len(exeList)>0 {
 						  scriptCompleteMode=true
+						//   fmt.Println(exeList)
 					  }
 						
 					}
