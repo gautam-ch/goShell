@@ -419,8 +419,9 @@ func main() {
 				}
 				if  job.status[0]=='R' {
                      newJobs = append(newJobs, job)
+				}else{
+			   		fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
 				}
-			   fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
 			}
 			
 			jobs=newJobs
