@@ -201,7 +201,7 @@ func readInput() string {
 
 				scriptCompleteMode := false
 				if command != "" {
-					scripts, ok := mapCompleteScripts[strings.TrimSpace(command)]
+					scripts, ok := mapCompleteScripts[command]
 
 					if ok {
 
@@ -337,10 +337,16 @@ func readInput() string {
 				fmt.Printf("%c", ch)
 
 				if ch == ' ' {
+					
 					if command == "" {
-						command = string(input[:lastTokenIndexStart])
-					} else if prev==""{
+						// fmt.Println("entered command")
+						command =strings.TrimSpace(string(input[lastTokenIndexStart:]))
+						// fmt.Println(command)
+
+					} else if prev == "" {
+						// fmt.Println("entered prev")
 						 prev=strings.TrimSpace(string(input[lastTokenIndexStart:]))
+						//  fmt.Println("prev",prev)
 					}
 					lastTokenIndexStart = len(input)
 					changeTokenIndex = true
