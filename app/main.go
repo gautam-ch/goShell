@@ -466,14 +466,7 @@ func main() {
         case "jobs":{
 			sign:=" "
 			size:=len(jobs)
-			// newJobs:=jobs[:0]
-
-			// for _,job:=range jobs{
-
-			// 	 if  strings.HasPrefix(job.status,"Done") {
-            //          newJobs = append(newJobs, job)
-			// 	}
-			// }
+			newJobs:=jobs[:0]
 
 			for i,job:=range jobs {
 
@@ -482,11 +475,13 @@ func main() {
 			    } else if i==size-2 {
 					sign="-"
 				}
-				 
+				if  job.status[0]=='R' {
+                     newJobs = append(newJobs, job)
+				}
 			   fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
 			}
 			
-			// jobs=newJobs
+			jobs=newJobs
 		}			
 		case "complete":
 			{
