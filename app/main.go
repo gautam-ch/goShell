@@ -208,13 +208,13 @@ func readInput() string {
 
 						for _, path := range scripts {
 							// fmt.Println("complte",path,command,str,prev)
-							if prev=="" {
-								prev=command
+							if prev == "" {
+								prev = command
 							}
-							fullLine:=string(input)
-							os.Setenv("COMP_LINE",fullLine)
-							os.Setenv("COMP_POINT",strconv.Itoa(len(fullLine)) )
-							cmd := exec.Command(path,command,str,prev)
+							fullLine := string(input)
+							os.Setenv("COMP_LINE", fullLine)
+							os.Setenv("COMP_POINT", strconv.Itoa(len(fullLine)))
+							cmd := exec.Command(path, command, str, prev)
 
 							out, err := cmd.Output()
 							if err != nil {
@@ -344,21 +344,20 @@ func readInput() string {
 				fmt.Printf("%c", ch)
 
 				if ch == ' ' {
-					
+
 					if command == "" {
 						// fmt.Println("entered command")
-						command =strings.TrimSpace(string(input[lastTokenIndexStart:]))
+						command = strings.TrimSpace(string(input[lastTokenIndexStart:]))
 						// fmt.Println(command)
 
 					} else if prev == "" {
 						// fmt.Println("entered prev")
-						 prev=strings.TrimSpace(string(input[lastTokenIndexStart:]))
+						prev = strings.TrimSpace(string(input[lastTokenIndexStart:]))
 						//  fmt.Println("prev",prev)
 					}
 					lastTokenIndexStart = len(input)
 					changeTokenIndex = true
 
-					 
 				} else {
 					if changeTokenIndex {
 						lastTokenIndexStart = len(input) - 1
@@ -389,6 +388,7 @@ func main() {
 	setBuiltIn["pwd"] = struct{}{}
 	setBuiltIn["cd"] = struct{}{}
 	setBuiltIn["complete"] = struct{}{}
+	setBuiltIn["jobs"] = struct{}{}
 
 	for {
 		fmt.Print("$ ")
@@ -447,6 +447,9 @@ func main() {
 		//fmt.Println("statement:",statement)
 
 		switch command {
+        case "jobs":{
+			
+		}			
 		case "complete":
 			{
 				size := len(flags)
@@ -454,15 +457,18 @@ func main() {
 				if size > 0 {
 					switch flags[0] {
 
-						case "-r":{
-							  delete(mapCompleteScripts,arr[0])
+					case "-r":
+						{
+							delete(mapCompleteScripts, arr[0])
 
 						}
-						case "-C": {
+					case "-C":
+						{
 							mapCompleteScripts[arr[1]] = append(mapCompleteScripts[arr[1]], arr[0])
 
 						}
-						case "-p": {
+					case "-p":
+						{
 							scripts, ok := mapCompleteScripts[arr[0]]
 
 							if ok {
@@ -473,7 +479,7 @@ func main() {
 								fmt.Println("complete:", statement+":", "no completion specification")
 							}
 						}
-				 }
+					}
 				}
 			}
 		case "cd":
