@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"golang.org/x/term"
@@ -209,7 +210,7 @@ func readInput() string {
 							// fmt.Println("complte",path,command,str,prev)
 							fullLine:=string(input)
 							os.Setenv("COMP_LINE",fullLine)
-							os.Setenv("COMP_POINT",string(len(fullLine)))
+							os.Setenv("COMP_POINT",strconv.Itoa(len(fullLine)) )
 							cmd := exec.Command(path,command,str,prev)
 
 							out, err := cmd.Output()
