@@ -407,6 +407,22 @@ func main() {
 	setBuiltIn["jobs"] = struct{}{}
 
 	for {
+		newJobs:=jobs[:0] 
+
+			for size:=len(jobs);i,job:=range jobs {
+
+				if i==size-1 {
+  					sign="+"
+			    } else if i==size-2 {
+					sign="-"
+				}
+				if  job.status[0]=='R' {
+                     newJobs = append(newJobs, job)
+				}
+			   fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
+			}
+			
+			jobs=newJobs
 		fmt.Print("$ ")
 
 		// Wait for user input
@@ -466,7 +482,7 @@ func main() {
         case "jobs":{
 			sign:=" "
 			size:=len(jobs)
-			newJobs:=jobs[:0]
+			newJobs:=jobs[:0] 
 
 			for i,job:=range jobs {
 
