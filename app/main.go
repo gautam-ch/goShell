@@ -25,10 +25,14 @@ import (
 // 	return string(r)
 // }
 
-func getFlags(limit int, args []string) (arr, flags []string) {
-
+func getFlags(limit int, args []string) (arr, flags []string,enableBackgroundJob bool) {
+    
+	if args[limit-1]=="&" {
+		enableBackgroundJob=true
+		limit--
+	}
 	for i := 1; i < limit; i++ {
-
+        
 		if strings.HasPrefix(args[i], "-") {
 			flags = append(flags, args[i])
 		} else {
@@ -376,9 +380,19 @@ func readInput() string {
 // map of complete builtin command scripts
 var mapCompleteScripts map[string][]string
 
+type Job struct{
+	Id int
+	PID int
+}
+
+var nextJobId int
+var jobs []Job
+
 func main() {
 
 	mapCompleteScripts = make(map[string][]string)
+
+	nextJobId=1
 
 	//set of builtin command
 	setBuiltIn := make(map[string]struct{})
@@ -439,7 +453,7 @@ func main() {
 
 		command := args[0]
 
-		arr, flags := getFlags(limit, args)
+		arr, flags,enableBackgroundJob := getFlags(limit, args)
 		// arr := args[1:limit]
 		//fmt.Println("args:",args)
 
@@ -448,7 +462,7 @@ func main() {
 
 		switch command {
         case "jobs":{
-			
+
 		}			
 		case "complete":
 			{
@@ -556,7 +570,24 @@ func main() {
 					} else {
 						cmd.Stdout = os.Stdout
 					}
-					err := cmd.Run()
+					var err error
+					if enableBackgroundJob {
+
+                         err = cmd.Start()
+                         
+						 job:=Job{
+							Id: nextJobId,
+							PID: cmd.Process.Pid,
+						 }
+						 jobs=append(jobs, job)
+
+						 fmt.Printf("[%d] %d\n",job.Id,job.PID)
+						 nextJobId++
+
+
+					} else {
+					  err = cmd.Run()
+					}
 
 					if err != nil {
 						// fmt.Println("Error in executing program")
