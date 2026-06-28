@@ -136,6 +136,7 @@ func readInput() string {
 	buf := make([]byte, 1)
 	lastTokenIndexStart := 0
 	changeTokenIndex := false
+	var command string
 
 	multipleCompletionMode := false
 	var exeList []string
@@ -170,7 +171,11 @@ func readInput() string {
 				break
 			}
 		case '\t':
-			{
+			{    
+                
+				
+
+
 				if multipleCompletionMode {
 					multipleCompletionMode = false
 					fmt.Printf("\r\n")
@@ -194,20 +199,54 @@ func readInput() string {
 					str = string(input[lastTokenIndexStart:])
 					commandCompletionMode = false
 				}
+				isStrEmpty := len(str) == 0
 
-				if commandCompletionMode && strings.HasPrefix("echo", str) {
+                scriptCompleteMode:=false
+				if command!="" {
+					scripts,ok:=mapCompleteScripts[command]
+				
+					if ok {
+				       
+						
+					   for _,path:=range scripts{
+							cmd := exec.Command(path)
+
+							out, err := cmd.Output()
+							if err != nil {
+								// no completions or command failed
+								panic(err)
+							}
+
+							candidates := strings.Fields(string(out))
+
+							for _, name := range candidates {
+
+							if isStrEmpty || strings.HasPrefix(name, str) {
+
+								exeList = append(exeList, name)
+
+							}
+						}
+					  }
+					  if len(exeList)>0 {
+						  scriptCompleteMode=true
+					  }
+						
+					}
+				}
+				if !scriptCompleteMode && commandCompletionMode && strings.HasPrefix("echo", str) {
 
 					copyInput = []byte{'e', 'c', 'h', 'o', ' '}
 
 					match = true
-				} else if commandCompletionMode && strings.HasPrefix("exit", str) {
+				} else if !scriptCompleteMode&& commandCompletionMode && strings.HasPrefix("exit", str) {
 					copyInput = []byte{'e', 'x', 'i', 't', ' '}
 					match = true
 				} else {
 
 					if commandCompletionMode {
 						dirs = filepath.SplitList(os.Getenv("PATH"))
-					} else {
+					} else if(!scriptCompleteMode) {
 						dir, base, appendDir := splitPath(str)
 						doAppendDir = appendDir
 
@@ -218,13 +257,15 @@ func readInput() string {
 
 					dirMap := make(map[string]struct{})
 
+
+                   if !scriptCompleteMode {
 					for _, path := range dirs {
 
 						entries, err := os.ReadDir(path)
 						if err != nil {
 							continue
 						}
-						isStrEmpty := len(str) == 0
+						
 						// fmt.Println(isStrEmpty,entries)
 
 						for _, entry := range entries {
@@ -243,6 +284,7 @@ func readInput() string {
 							}
 						}
 					}
+				  }
 
 					if size := len(exeList); size == 1 {
 						minPrefix := exeList[0]
@@ -300,6 +342,10 @@ func readInput() string {
 				if ch == ' ' {
 					lastTokenIndexStart = len(input)
 					changeTokenIndex = true
+
+					if(command==""){
+						command=string(input[:lastTokenIndexStart])
+					}
 				} else {
 					if changeTokenIndex {
 						lastTokenIndexStart = len(input) - 1
@@ -315,13 +361,14 @@ func readInput() string {
 	return string(input)
 }
 
+//map of complete builtin command scripts
+ var mapCompleteScripts map[string][]string
+//  mapCompleteScripts = make(map[string][]string)
 
 func main() {
 
 
-	//map of complete builtin command scripts
-
-	mapCompleteScripts := make(map[string][]string)
+	
 
 	//set of builtin command
 	setBuiltIn := make(map[string]struct{})
@@ -466,8 +513,8 @@ func main() {
 
 			}
 		default:
-			{
-
+			{   
+			
 				_, err := exec.LookPath(command)
 
 				if err == nil {
