@@ -466,7 +466,7 @@ func main() {
         case "jobs":{
 			sign:=" "
 			size:=len(jobs)
-            
+
 			for i,job:=range jobs {
 
 				if i==size-1 {
@@ -475,7 +475,11 @@ func main() {
 					sign="-"
 				}
 				 
-				 fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
+			   fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
+
+			   if  strings.HasPrefix(job.status,"Done") {
+                     jobs=append(jobs[:i],jobs[i+1:]... )
+				}
 			}
 		}			
 		case "complete":
@@ -588,14 +592,25 @@ func main() {
 					if enableBackgroundJob {
 
                          err = cmd.Start()
+
+						 
                          
-						 job:=Job{
+						 job:=&Job{
 							Id: nextJobId,
 							PID: cmd.Process.Pid,
 							cmd: command+" " +statement,
 							status: "Running                 ",
 						 }
-						 jobs=append(jobs, job)
+						 jobs=append(jobs, *job)
+
+						 go func (job *Job) {
+							err:=cmd.Wait()
+
+							if err==nil {
+								job.status="Done                    "
+							}
+
+						 }(job)
 
 						 fmt.Printf("[%d] %d\n",job.Id,job.PID)
 						 nextJobId++
