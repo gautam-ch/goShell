@@ -464,12 +464,16 @@ func main() {
 
 		switch command {
         case "jobs":{
-			sign:=""
-            if len(jobs)==1 {
-				sign="+"
-			}
-			
-			for _,job:=range jobs {
+			sign:=" "
+			size:=len(jobs)
+            
+			for i,job:=range jobs {
+
+				if i==size-1 {
+  					sign="+"
+			    } else if i==size-2 {
+					sign="-"
+				}
 				 
 				 fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
 			}
