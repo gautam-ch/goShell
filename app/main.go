@@ -383,6 +383,8 @@ var mapCompleteScripts map[string][]string
 type Job struct{
 	Id int
 	PID int
+	cmd string
+	status string
 }
 
 var nextJobId int
@@ -462,7 +464,15 @@ func main() {
 
 		switch command {
         case "jobs":{
-
+			sign:=""
+            if len(jobs)==1 {
+				sign="+"
+			}
+			
+			for _,job:=range jobs {
+				 
+				 fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
+			}
 		}			
 		case "complete":
 			{
@@ -578,6 +588,8 @@ func main() {
 						 job:=Job{
 							Id: nextJobId,
 							PID: cmd.Process.Pid,
+							cmd: command+" " +statement,
+							status: "Running                 ",
 						 }
 						 jobs=append(jobs, job)
 
