@@ -207,6 +207,9 @@ func readInput() string {
 
 						for _, path := range scripts {
 							// fmt.Println("complte",path,command,str,prev)
+							fullLine:=string(input)
+							os.Setenv("COMP_LINE",fullLine)
+							os.Setenv("COMP_POINT",string(len(fullLine)))
 							cmd := exec.Command(path,command,str,prev)
 
 							out, err := cmd.Output()
