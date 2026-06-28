@@ -206,7 +206,7 @@ func readInput() string {
 					if ok {
 
 						for _, path := range scripts {
-							fmt.Println("complte",path,command,str,prev)
+							// fmt.Println("complte",path,command,str,prev)
 							cmd := exec.Command(path,command,str,prev)
 
 							out, err := cmd.Output()
