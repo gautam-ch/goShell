@@ -452,20 +452,28 @@ func main() {
 				size := len(flags)
 
 				if size > 0 {
-					if flags[0] == "-C" {
-						mapCompleteScripts[arr[1]] = append(mapCompleteScripts[arr[1]], arr[0])
+					switch flags[0] {
 
-					} else if flags[0] == "-p" {
-						scripts, ok := mapCompleteScripts[arr[0]]
+						case "-r":{
+							  delete(mapCompleteScripts,arr[0])
 
-						if ok {
-
-							fmt.Println("complete -C", "'"+scripts[0]+"'", arr[0])
-
-						} else {
-							fmt.Println("complete:", statement+":", "no completion specification")
 						}
-					}
+						case "-C": {
+							mapCompleteScripts[arr[1]] = append(mapCompleteScripts[arr[1]], arr[0])
+
+						}
+						case "-p": {
+							scripts, ok := mapCompleteScripts[arr[0]]
+
+							if ok {
+
+								fmt.Println("complete -C", "'"+scripts[0]+"'", arr[0])
+
+							} else {
+								fmt.Println("complete:", statement+":", "no completion specification")
+							}
+						}
+				 }
 				}
 			}
 		case "cd":
