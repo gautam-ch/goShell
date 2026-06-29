@@ -160,6 +160,43 @@ func readInput() string {
 		isNewLine := false
 
 		switch ch {
+		case 27:{
+			//ESC
+			os.Stdin.Read(buf)
+		
+			if buf[0]!='[' {
+				continue
+			}
+
+			os.Stdin.Read(buf)
+
+			switch buf[0]{
+				case 'A':{
+					
+					if historyInd > 0{
+						fmt.Printf("\r$ %s",historyList[historyInd-1])
+						input=append(input[:0],historyList[historyInd-1]...)
+						historyInd--
+					}
+				}
+				case 'B':{
+                   
+				    if historyInd+1<len(historyList) {
+						fmt.Printf("\r$ %s",historyList[historyInd+1])
+						input=append(input[:0],historyList[historyInd+1]...)
+						historyInd++
+					} else if historyInd+1==len(historyList){
+						fmt.Printf("\r\033[K$ ")
+						input=input[:0]
+						historyInd++
+					} 
+					
+				}
+			}
+
+
+
+		}			
 		case 127, '\b':
 			{
 				if len(input) > 0 {
@@ -511,6 +548,7 @@ func runBuiltin(
 var setBuiltIn map[string]struct{}
 
 var historyList []string
+var historyInd int
 
 func main() {
 
@@ -677,6 +715,7 @@ func main() {
 		}
 
 		historyList=append(historyList, string(input))
+		historyInd=len(historyList)
 
 		switch command {
 		case "history":{
