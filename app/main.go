@@ -510,6 +510,8 @@ func runBuiltin(
 
 var setBuiltIn map[string]struct{}
 
+var historyList []string
+
 func main() {
 
 	mapCompleteScripts = make(map[string][]string)
@@ -674,9 +676,16 @@ func main() {
 			continue
 		}
 
+		historyList=append(historyList, string(input))
+
 		switch command {
 		case "history":{
-			
+
+			for i,hist:=range historyList{
+				 
+				fmt.Printf("\t%d  %s\n",i+1,hist)
+			}
+
 		}
 		case "jobs":
 			{
