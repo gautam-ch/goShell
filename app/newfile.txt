@@ -1,0 +1,4 @@
+echo first
+echo kal
+history -w newfile.txt
+

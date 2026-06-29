@@ -724,20 +724,37 @@ func main() {
 		case "history":
 			{    
 
-				if len(flags)>0 && flags[0]=="-r" {
-					 data,err:=os.ReadFile(arr[0])
+				if len(flags)>0 {
 
-					 if err==nil {
-						 list:=strings.Split(string(data),"\n");
+					switch flags[0]{
+						case "-w":{
+							historyList=append(historyList, "\n")
+							content:=strings.Join(historyList,"\n")
+							historyList=historyList[:len(historyList)-1]
 
-						 for _,hst:= range list {
-						     if len(hst) > 0 {	
-						 	   historyList=append(historyList, hst)	
-							 }
+						 err:=os.WriteFile(arr[0],[]byte(content),0644)
+
+						 if err!=nil {
+							panic(err)
 						 }
-					 } else{
-						panic(err)
-					 }
+
+						}
+						case "-r":{
+							data,err:=os.ReadFile(arr[0])
+
+							if err==nil {
+								list:=strings.Split(string(data),"\n");
+
+								for _,hst:= range list {
+									if len(hst) > 0 {	
+									historyList=append(historyList, hst)	
+									}
+								}
+							} else{
+								panic(err)
+							}
+						}
+					}
 
 					 break
 				}   
