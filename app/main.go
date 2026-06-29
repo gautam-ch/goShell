@@ -161,43 +161,44 @@ func readInput() string {
 		isNewLine := false
 
 		switch ch {
-		case 27:{
-			//ESC
-			os.Stdin.Read(buf)
-		
-			if buf[0]!='[' {
-				continue
-			}
+		case 27:
+			{
+				//ESC
+				os.Stdin.Read(buf)
 
-			os.Stdin.Read(buf)
+				if buf[0] != '[' {
+					continue
+				}
 
-			switch buf[0]{
-				case 'A':{
-					
-					if historyInd > 0{
-						fmt.Printf("\r\033[K$ %s",historyList[historyInd-1])
-						input=append(input[:0],historyList[historyInd-1]...)
-						historyInd--
+				os.Stdin.Read(buf)
+
+				switch buf[0] {
+				case 'A':
+					{
+
+						if historyInd > 0 {
+							fmt.Printf("\r\033[K$ %s", historyList[historyInd-1])
+							input = append(input[:0], historyList[historyInd-1]...)
+							historyInd--
+						}
+					}
+				case 'B':
+					{
+
+						if historyInd+1 < len(historyList) {
+							fmt.Printf("\r\033[K$ %s", historyList[historyInd+1])
+							input = append(input[:0], historyList[historyInd+1]...)
+							historyInd++
+						} else if historyInd+1 == len(historyList) {
+							fmt.Printf("\r\033[K$ ")
+							input = input[:0]
+							historyInd++
+						}
+
 					}
 				}
-				case 'B':{
-                   
-				    if historyInd+1<len(historyList) {
-						fmt.Printf("\r\033[K$ %s",historyList[historyInd+1])
-						input=append(input[:0],historyList[historyInd+1]...)
-						historyInd++
-					} else if historyInd+1==len(historyList){
-						fmt.Printf("\r\033[K$ ")
-						input=input[:0]
-						historyInd++
-					} 
-					
-				}
+
 			}
-
-
-
-		}			
 		case 127, '\b':
 			{
 				if len(input) > 0 {
@@ -716,32 +717,39 @@ func main() {
 			continue
 		}
 
-		historyList=append(historyList, string(input))
-		historyInd=len(historyList)
+		historyList = append(historyList, string(input))
+		historyInd = len(historyList)
 
 		switch command {
-		case "history":{
-            
-			ind:=1
-			if len(arr)>0{
-				limit,er:=strconv.Atoi(arr[0])
+		case "history":
+			{
 
-				if er!=nil {
-					panic(er)
+				ind := 1
+				if flags[0]=="-r" {
+					 data,err:=os.ReadFile(arr[0])
+
+					 if err==nil {
+						 historyList=append(historyList, string(data))	
+					 } else{
+						panic(err)
+					 }
 				}
-				ind=len(historyList)-limit+1
-		   }
+				if len(arr) > 0 {
+					limit, er := strconv.Atoi(arr[0])
 
+					if er != nil {
+						panic(er)
+					}
+					ind = len(historyList) - limit + 1
+				}
 
+				for ind <= len(historyList) {
+					hist := historyList[ind-1]
+					fmt.Printf("\t%d  %s\n", ind, hist)
+					ind++
+				}
 
-
-			for ind<=len(historyList) {
-				hist:=historyList[ind-1] 
-				fmt.Printf("\t%d  %s\n",ind,hist)
-				ind++
 			}
-
-		}
 		case "jobs":
 			{
 				sign := " "
