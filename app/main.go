@@ -719,6 +719,8 @@ func main() {
 
 					var err error
 
+					fmt.Println(pipes,args)
+
 					for i, ind := range pipes {
 
 						if _,ok:=setBuiltIn[command]; ok {
