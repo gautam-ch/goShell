@@ -175,7 +175,7 @@ func readInput() string {
 				case 'A':{
 					
 					if historyInd > 0{
-						fmt.Printf("\r$ %s",historyList[historyInd-1])
+						fmt.Printf("\r\033[K$ %s",historyList[historyInd-1])
 						input=append(input[:0],historyList[historyInd-1]...)
 						historyInd--
 					}
@@ -183,7 +183,7 @@ func readInput() string {
 				case 'B':{
                    
 				    if historyInd+1<len(historyList) {
-						fmt.Printf("\r$ %s",historyList[historyInd+1])
+						fmt.Printf("\r\033[K$ %s",historyList[historyInd+1])
 						input=append(input[:0],historyList[historyInd+1]...)
 						historyInd++
 					} else if historyInd+1==len(historyList){
