@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"golang.org/x/term"
 )
@@ -568,6 +569,7 @@ func main() {
 	for {
 		newJobs := jobs[:0]
 		size := len(jobs)
+		time.Sleep(10 * time.Millisecond)
 
 		for i, job := range jobs {
 			sign := " "
@@ -745,6 +747,7 @@ func main() {
 				sign := " "
 				size := len(jobs)
 				newJobs := jobs[:0]
+				time.Sleep(10 * time.Millisecond)
 
 				for i, job := range jobs {
 
