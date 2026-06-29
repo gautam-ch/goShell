@@ -3,6 +3,7 @@ package main
 import (
 	// "bufio"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -25,15 +26,17 @@ import (
 // 	return string(r)
 // }
 
-func getFlags(limit int, args []string) (arr, flags []string,enableBackgroundJob bool) {
+func getFlags(limit int, args []string) (arr, flags []string,enableBackgroundJob bool,pipes []int) {
     
 	if args[limit-1]=="&" {
 		enableBackgroundJob=true
 		limit--
 	}
 	for i := 1; i < limit; i++ {
-        
-		if strings.HasPrefix(args[i], "-") {
+
+		if args[i]=="|" {
+			pipes=append(pipes, i)
+		}else if strings.HasPrefix(args[i], "-") {
 			flags = append(flags, args[i])
 		} else {
 			arr = append(arr, args[i])
@@ -487,7 +490,7 @@ func main() {
 
 		command := args[0]
 
-		arr, flags,enableBackgroundJob := getFlags(limit, args)
+		arr, flags,enableBackgroundJob,pipes := getFlags(limit, args)
 		// arr := args[1:limit]
 		//fmt.Println("args:",args)
 
@@ -605,7 +608,54 @@ func main() {
 			}
 		default:
 			{
+                if len(pipes)>0 {
+					size:=len(pipes)
+                    pipes = append(pipes, len(args))
+					var pipePrev io.ReadCloser
 
+					var indPrev=1
+					var cmds []*exec.Cmd
+					
+				for i,ind:= range pipes {	
+
+					_,err:=exec.LookPath(command)
+
+					if err==nil {
+                        
+						cmd:=exec.Command(command,args[indPrev:ind]...)
+
+
+						if pipePrev!=nil {
+							cmd.Stdin=pipePrev
+						}
+						if i!=size {
+
+							pipePrev,err=cmd.StdoutPipe()
+
+							indPrev=ind+2
+						    command=args[ind+1]
+						} else{
+							cmd.Stdout=os.Stdout
+						}
+						cmd.Stderr=os.Stderr
+						cmds = append(cmds, cmd)
+
+					} else{
+						//error in executing command
+						break;
+					}
+				 }
+				   
+				    for _,cmd:=range cmds {
+						cmd.Start()
+					}
+
+					for _,cmd:=range cmds {
+						cmd.Wait()
+					}
+					
+					break
+				}    
 				_, err := exec.LookPath(command)
 
 				if err == nil {
