@@ -728,9 +728,9 @@ func main() {
 
 					switch flags[0]{
 						case "-w":{
-							historyList=append(historyList, "\n")
+							
 							content:=strings.Join(historyList,"\n")
-							historyList=historyList[:len(historyList)-1]
+							
 
 						 err:=os.WriteFile(arr[0],[]byte(content),0644)
 
