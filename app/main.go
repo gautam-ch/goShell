@@ -815,11 +815,9 @@ func main() {
 						jobs = append(jobs, job)
 
 						go func(job *Job) {
-							err := cmd.Wait()
+							_ = cmd.Wait()
 
-							if err == nil {
-								job.status = "Done                    "
-							}
+								job.status = "Done                    "							
 
 						}(job)
 
