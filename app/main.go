@@ -26,17 +26,17 @@ import (
 // 	return string(r)
 // }
 
-func getFlags(limit int, args []string) (arr, flags []string,enableBackgroundJob bool,pipes []int) {
-    
-	if args[limit-1]=="&" {
-		enableBackgroundJob=true
+func getFlags(limit int, args []string) (arr, flags []string, enableBackgroundJob bool, pipes []int) {
+
+	if args[limit-1] == "&" {
+		enableBackgroundJob = true
 		limit--
 	}
 	for i := 1; i < limit; i++ {
 
-		if args[i]=="|" {
-			pipes=append(pipes, i)
-		}else if strings.HasPrefix(args[i], "-") {
+		if args[i] == "|" {
+			pipes = append(pipes, i)
+		} else if strings.HasPrefix(args[i], "-") {
 			flags = append(flags, args[i])
 		} else {
 			arr = append(arr, args[i])
@@ -383,10 +383,10 @@ func readInput() string {
 // map of complete builtin command scripts
 var mapCompleteScripts map[string][]string
 
-type Job struct{
-	Id int
-	PID int
-	cmd string
+type Job struct {
+	Id     int
+	PID    int
+	cmd    string
 	status string
 }
 
@@ -408,13 +408,113 @@ func nextJobID() int {
 	}
 }
 
+func runBuiltin(
+	command, statement string, 
+	flags, arr []string,
+	stdout, stderr io.Writer) ( check bool){
+
+	check=true	 
+	switch command {
+	case "jobs":
+		{
+			sign := " "
+			size := len(jobs)
+			newJobs := jobs[:0]
+
+			for i, job := range jobs {
+
+				if i == size-1 {
+					sign = "+"
+				} else if i == size-2 {
+					sign = "-"
+				}
+				if job.status[0] == 'R' {
+					newJobs = append(newJobs, job)
+				}
+				fmt.Fprintf(stdout,"[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
+			}
+
+			jobs = newJobs
+
+		}
+	case "complete":
+		{
+			size := len(flags)
+
+			if size > 0 {
+				switch flags[0] {
+
+				case "-r":
+					{
+						delete(mapCompleteScripts, arr[0])
+
+					}
+				case "-C":
+					{
+						mapCompleteScripts[arr[1]] = append(mapCompleteScripts[arr[1]], arr[0])
+
+					}
+				case "-p":
+					{
+						scripts, ok := mapCompleteScripts[arr[0]]
+
+						if ok {
+
+							fmt.Fprintln(stdout,"complete -C", "'"+scripts[0]+"'", arr[0])
+
+						} else {
+							fmt.Fprintln(stdout,"complete:", statement+":", "no completion specification")
+						}
+					}
+				}
+			}
+		}
+	case "pwd":
+		{
+			path, err := os.Getwd()
+			if err != nil {
+				fmt.Fprintln(stderr,"Error in getting pwd")
+			}
+			fmt.Fprintln(stdout,path)
+		}
+
+	case "echo":
+		{
+			fmt.Fprintln(stdout,statement)
+
+		}
+	case "type":
+		{
+			_, ok := setBuiltIn[statement]
+
+			if ok {
+				fmt.Fprintln(stdout,statement, "is a shell builtin")
+			} else {
+				path, err := exec.LookPath(statement)
+
+				if err == nil {
+					fmt.Fprintln(stdout,statement, "is", path)
+				} else {
+					fmt.Fprintln(stdout,statement+":", "not found")
+				}
+			}
+
+		}
+	   default :{
+			check=false
+	   }
+	}
+	return
+}
+
+var setBuiltIn map[string]struct{}
+
 func main() {
 
 	mapCompleteScripts = make(map[string][]string)
 
-
 	//set of builtin command
-	setBuiltIn := make(map[string]struct{})
+	setBuiltIn = make(map[string]struct{})
 	setBuiltIn["echo"] = struct{}{}
 	setBuiltIn["type"] = struct{}{}
 	setBuiltIn["exit"] = struct{}{}
@@ -424,24 +524,24 @@ func main() {
 	setBuiltIn["jobs"] = struct{}{}
 
 	for {
-		newJobs:=jobs[:0] 
-            size:=len(jobs) 
-			
-			for i,job:=range jobs {
-                sign:=" " 
-				if i==size-1 {
-  					sign="+"
-			    } else if i==size-2 {
-					sign="-"
-				}
-				if  job.status[0]=='R' {
-                     newJobs = append(newJobs, job)
-				}else{
-			   		fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
-				}
+		newJobs := jobs[:0]
+		size := len(jobs)
+
+		for i, job := range jobs {
+			sign := " "
+			if i == size-1 {
+				sign = "+"
+			} else if i == size-2 {
+				sign = "-"
 			}
-			
-			jobs=newJobs
+			if job.status[0] == 'R' {
+				newJobs = append(newJobs, job)
+			} else {
+				fmt.Printf("[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
+			}
+		}
+
+		jobs = newJobs
 		fmt.Print("$ ")
 
 		// Wait for user input
@@ -490,7 +590,7 @@ func main() {
 
 		command := args[0]
 
-		arr, flags,enableBackgroundJob,pipes := getFlags(limit, args)
+		arr, flags, enableBackgroundJob, pipes := getFlags(limit, args)
 		// arr := args[1:limit]
 		//fmt.Println("args:",args)
 
@@ -498,26 +598,27 @@ func main() {
 		//fmt.Println("statement:",statement)
 
 		switch command {
-        case "jobs":{
-			sign:=" "
-			size:=len(jobs)
-			newJobs:=jobs[:0] 
+		case "jobs":
+			{
+				sign := " "
+				size := len(jobs)
+				newJobs := jobs[:0]
 
-			for i,job:=range jobs {
+				for i, job := range jobs {
 
-				if i==size-1 {
-  					sign="+"
-			    } else if i==size-2 {
-					sign="-"
+					if i == size-1 {
+						sign = "+"
+					} else if i == size-2 {
+						sign = "-"
+					}
+					if job.status[0] == 'R' {
+						newJobs = append(newJobs, job)
+					}
+					fmt.Printf("[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 				}
-				if  job.status[0]=='R' {
-                     newJobs = append(newJobs, job)
-				}
-			   fmt.Printf("[%d]%s  %s%s\n",job.Id,sign,job.status,job.cmd)
+
+				jobs = newJobs
 			}
-			
-			jobs=newJobs
-		}			
 		case "complete":
 			{
 				size := len(flags)
@@ -608,54 +709,81 @@ func main() {
 			}
 		default:
 			{
-                if len(pipes)>0 {
-					size:=len(pipes)
-                    pipes = append(pipes, len(args))
+				if len(pipes) > 0 {
+					size := len(pipes)
+					pipes = append(pipes, len(args))
 					var pipePrev io.ReadCloser
 
-					var indPrev=1
+					var indPrev = 1
 					var cmds []*exec.Cmd
-					
-				for i,ind:= range pipes {	
 
-					_,err:=exec.LookPath(command)
+					var err error
 
-					if err==nil {
-                        
-						cmd:=exec.Command(command,args[indPrev:ind]...)
+					for i, ind := range pipes {
 
+						if _,ok:=setBuiltIn[command]; ok {
 
-						if pipePrev!=nil {
-							cmd.Stdin=pipePrev
-						}
-						if i!=size {
+							stageArgs := args[indPrev:ind]
+							stageStatement := strings.Join(stageArgs, " ")
 
-							pipePrev,err=cmd.StdoutPipe()
+							if i != size {
+								r, w := io.Pipe()
+								pipePrev = r
 
-							indPrev=ind+2
-						    command=args[ind+1]
-						} else{
-							cmd.Stdout=os.Stdout
-						}
-						cmd.Stderr=os.Stderr
-						cmds = append(cmds, cmd)
+								go func(cmd string, stmt string, a []string, w *io.PipeWriter) {
+									runBuiltin(cmd, stmt, flags, a, w, os.Stderr)
+									w.Close()
+								}(command, stageStatement, stageArgs, w)
 
-					} else{
-						//error in executing command
-						break;
+							} else {
+								runBuiltin(command, stageStatement, flags, stageArgs,os.Stdout, os.Stderr)
+							}
+
+							if i != size {
+								indPrev = ind + 2
+								command = args[ind+1]
+							}
+
+						}else{
+							_, err = exec.LookPath(command)
+
+							if err==nil { 
+						
+							cmd := exec.Command(command, args[indPrev:ind]...)
+
+							if pipePrev != nil {
+								cmd.Stdin = pipePrev
+							}
+							if i != size {
+
+								pipePrev, err = cmd.StdoutPipe()
+
+								indPrev = ind + 2
+								command = args[ind+1]
+							} else {
+								cmd.Stdout = os.Stdout
+							}
+							cmd.Stderr = os.Stderr
+							cmds = append(cmds, cmd)
+						  } else{
+							 //error
+							 panic(err)
+						  }
+
+						} 
 					}
-				 }
-				   
-				    for _,cmd:=range cmds {
+				 
+
+					for _, cmd := range cmds {
 						cmd.Start()
 					}
 
-					for _,cmd:=range cmds {
+					for _, cmd := range cmds {
 						cmd.Wait()
 					}
-					
+
 					break
-				}    
+				}
 				_, err := exec.LookPath(command)
 
 				if err == nil {
@@ -674,32 +802,29 @@ func main() {
 					var err error
 					if enableBackgroundJob {
 
-                         err = cmd.Start()
+						err = cmd.Start()
 
-						 
-                         
-						 job:=&Job{
-							Id: nextJobID(),
-							PID: cmd.Process.Pid,
-							cmd: command+" " +statement,
+						job := &Job{
+							Id:     nextJobID(),
+							PID:    cmd.Process.Pid,
+							cmd:    command + " " + statement,
 							status: "Running                 ",
-						 }
-						 jobs=append(jobs, job)
+						}
+						jobs = append(jobs, job)
 
-						 go func (job *Job) {
-							err:=cmd.Wait()
+						go func(job *Job) {
+							err := cmd.Wait()
 
-							if err==nil {
-								job.status="Done                    "
+							if err == nil {
+								job.status = "Done                    "
 							}
 
-						 }(job)
+						}(job)
 
-						 fmt.Printf("[%d] %d\n",job.Id,job.PID)
-
+						fmt.Printf("[%d] %d\n", job.Id, job.PID)
 
 					} else {
-					  err = cmd.Run()
+						err = cmd.Run()
 					}
 
 					if err != nil {
