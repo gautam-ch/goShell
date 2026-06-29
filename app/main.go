@@ -680,10 +680,24 @@ func main() {
 
 		switch command {
 		case "history":{
+            
+			ind:=1
+			if len(arr)>0{
+				limit,er:=strconv.Atoi(arr[0])
 
-			for i,hist:=range historyList{
-				 
-				fmt.Printf("\t%d  %s\n",i+1,hist)
+				if er!=nil {
+					panic(er)
+				}
+				ind=len(historyList)-limit+1
+		   }
+
+
+
+
+			for ind<=len(historyList) {
+				hist:=historyList[ind-1] 
+				fmt.Printf("\t%d  %s\n",ind,hist)
+				ind++
 			}
 
 		}
