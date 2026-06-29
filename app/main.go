@@ -730,6 +730,7 @@ func main() {
 						case "-w":{
 							
 							content:=strings.Join(historyList,"\n")
+							content=content+"\n"
 							
 
 						 err:=os.WriteFile(arr[0],[]byte(content),0644)
