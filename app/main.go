@@ -409,11 +409,11 @@ func nextJobID() int {
 }
 
 func runBuiltin(
-	command, statement string, 
+	command, statement string,
 	flags, arr []string,
-	stdout, stderr io.Writer) ( check bool){
+	stdout, stderr io.Writer) (check bool) {
 
-	check=true	 
+	check = true
 	switch command {
 	case "jobs":
 		{
@@ -431,7 +431,7 @@ func runBuiltin(
 				if job.status[0] == 'R' {
 					newJobs = append(newJobs, job)
 				}
-				fmt.Fprintf(stdout,"[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
+				fmt.Fprintf(stdout, "[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 			}
 
 			jobs = newJobs
@@ -460,10 +460,10 @@ func runBuiltin(
 
 						if ok {
 
-							fmt.Fprintln(stdout,"complete -C", "'"+scripts[0]+"'", arr[0])
+							fmt.Fprintln(stdout, "complete -C", "'"+scripts[0]+"'", arr[0])
 
 						} else {
-							fmt.Fprintln(stdout,"complete:", statement+":", "no completion specification")
+							fmt.Fprintln(stdout, "complete:", statement+":", "no completion specification")
 						}
 					}
 				}
@@ -473,14 +473,14 @@ func runBuiltin(
 		{
 			path, err := os.Getwd()
 			if err != nil {
-				fmt.Fprintln(stderr,"Error in getting pwd")
+				fmt.Fprintln(stderr, "Error in getting pwd")
 			}
-			fmt.Fprintln(stdout,path)
+			fmt.Fprintln(stdout, path)
 		}
 
 	case "echo":
 		{
-			fmt.Fprintln(stdout,statement)
+			fmt.Fprintln(stdout, statement)
 
 		}
 	case "type":
@@ -488,21 +488,22 @@ func runBuiltin(
 			_, ok := setBuiltIn[statement]
 
 			if ok {
-				fmt.Fprintln(stdout,statement, "is a shell builtin")
+				fmt.Fprintln(stdout, statement, "is a shell builtin")
 			} else {
 				path, err := exec.LookPath(statement)
 
 				if err == nil {
-					fmt.Fprintln(stdout,statement, "is", path)
+					fmt.Fprintln(stdout, statement, "is", path)
 				} else {
-					fmt.Fprintln(stdout,statement+":", "not found")
+					fmt.Fprintln(stdout, statement+":", "not found")
 				}
 			}
 
 		}
-	   default :{
-			check=false
-	   }
+	default:
+		{
+			check = false
+		}
 	}
 	return
 }
@@ -522,6 +523,7 @@ func main() {
 	setBuiltIn["cd"] = struct{}{}
 	setBuiltIn["complete"] = struct{}{}
 	setBuiltIn["jobs"] = struct{}{}
+	setBuiltIn["history"] = struct{}{}
 
 	for {
 		newJobs := jobs[:0]
@@ -598,82 +600,84 @@ func main() {
 		//fmt.Println("statement:",statement)
 
 		if len(pipes) > 0 {
-					size := len(pipes)
-					pipes = append(pipes, len(args))
-					var pipePrev io.ReadCloser
+			size := len(pipes)
+			pipes = append(pipes, len(args))
+			var pipePrev io.ReadCloser
 
-					var indPrev = 1
-					var cmds []*exec.Cmd
+			var indPrev = 1
+			var cmds []*exec.Cmd
 
-					var err error
+			var err error
 
-					for i, ind := range pipes {
+			for i, ind := range pipes {
 
-						if _,ok:=setBuiltIn[command]; ok {
+				if _, ok := setBuiltIn[command]; ok {
 
-							stageArgs := args[indPrev:ind]
-							stageStatement := strings.Join(stageArgs, " ")
+					stageArgs := args[indPrev:ind]
+					stageStatement := strings.Join(stageArgs, " ")
 
-							if i != size {
-								r, w := io.Pipe()
-								pipePrev = r
+					if i != size {
+						r, w := io.Pipe()
+						pipePrev = r
 
-								go func(cmd string, stmt string, a []string, w *io.PipeWriter) {
-									runBuiltin(cmd, stmt, flags, a, w, os.Stderr)
-									w.Close()
-								}(command, stageStatement, stageArgs, w)
+						go func(cmd string, stmt string, a []string, w *io.PipeWriter) {
+							runBuiltin(cmd, stmt, flags, a, w, os.Stderr)
+							w.Close()
+						}(command, stageStatement, stageArgs, w)
 
-							} else {
-								runBuiltin(command, stageStatement, flags, stageArgs,os.Stdout, os.Stderr)
-							}
-
-							if i != size {
-								indPrev = ind + 2
-								command = args[ind+1]
-							}
-
-						}else{
-							_, err = exec.LookPath(command)
-
-							if err==nil { 
-						
-							cmd := exec.Command(command, args[indPrev:ind]...)
-
-							if pipePrev != nil {
-								cmd.Stdin = pipePrev
-							}
-							if i != size {
-
-								pipePrev, err = cmd.StdoutPipe()
-
-								indPrev = ind + 2
-								command = args[ind+1]
-							} else {
-								cmd.Stdout = os.Stdout
-							}
-							cmd.Stderr = os.Stderr
-							cmds = append(cmds, cmd)
-						  } else{
-							 //error
-							 panic(err)
-						  }
-
-						} 
-					}
-				 
-
-					for _, cmd := range cmds {
-						cmd.Start()
+					} else {
+						runBuiltin(command, stageStatement, flags, stageArgs, os.Stdout, os.Stderr)
 					}
 
-					for _, cmd := range cmds {
-						cmd.Wait()
+					if i != size {
+						indPrev = ind + 2
+						command = args[ind+1]
 					}
 
-		     continue
-        }
+				} else {
+					_, err = exec.LookPath(command)
+
+					if err == nil {
+
+						cmd := exec.Command(command, args[indPrev:ind]...)
+
+						if pipePrev != nil {
+							cmd.Stdin = pipePrev
+						}
+						if i != size {
+
+							pipePrev, err = cmd.StdoutPipe()
+
+							indPrev = ind + 2
+							command = args[ind+1]
+						} else {
+							cmd.Stdout = os.Stdout
+						}
+						cmd.Stderr = os.Stderr
+						cmds = append(cmds, cmd)
+					} else {
+						//error
+						panic(err)
+					}
+
+				}
+			}
+
+			for _, cmd := range cmds {
+				cmd.Start()
+			}
+
+			for _, cmd := range cmds {
+				cmd.Wait()
+			}
+
+			continue
+		}
 
 		switch command {
+		case "history":{
+			
+		}
 		case "jobs":
 			{
 				sign := " "
@@ -785,7 +789,7 @@ func main() {
 			}
 		default:
 			{
-				
+
 				_, err := exec.LookPath(command)
 
 				if err == nil {
@@ -817,7 +821,7 @@ func main() {
 						go func(job *Job) {
 							_ = cmd.Wait()
 
-								job.status = "Done                    "							
+							job.status = "Done                    "
 
 						}(job)
 
