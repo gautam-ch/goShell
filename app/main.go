@@ -597,6 +597,82 @@ func main() {
 		statement := strings.Join(arr, " ")
 		//fmt.Println("statement:",statement)
 
+		if len(pipes) > 0 {
+					size := len(pipes)
+					pipes = append(pipes, len(args))
+					var pipePrev io.ReadCloser
+
+					var indPrev = 1
+					var cmds []*exec.Cmd
+
+					var err error
+
+					for i, ind := range pipes {
+
+						if _,ok:=setBuiltIn[command]; ok {
+
+							stageArgs := args[indPrev:ind]
+							stageStatement := strings.Join(stageArgs, " ")
+
+							if i != size {
+								r, w := io.Pipe()
+								pipePrev = r
+
+								go func(cmd string, stmt string, a []string, w *io.PipeWriter) {
+									runBuiltin(cmd, stmt, flags, a, w, os.Stderr)
+									w.Close()
+								}(command, stageStatement, stageArgs, w)
+
+							} else {
+								runBuiltin(command, stageStatement, flags, stageArgs,os.Stdout, os.Stderr)
+							}
+
+							if i != size {
+								indPrev = ind + 2
+								command = args[ind+1]
+							}
+
+						}else{
+							_, err = exec.LookPath(command)
+
+							if err==nil { 
+						
+							cmd := exec.Command(command, args[indPrev:ind]...)
+
+							if pipePrev != nil {
+								cmd.Stdin = pipePrev
+							}
+							if i != size {
+
+								pipePrev, err = cmd.StdoutPipe()
+
+								indPrev = ind + 2
+								command = args[ind+1]
+							} else {
+								cmd.Stdout = os.Stdout
+							}
+							cmd.Stderr = os.Stderr
+							cmds = append(cmds, cmd)
+						  } else{
+							 //error
+							 panic(err)
+						  }
+
+						} 
+					}
+				 
+
+					for _, cmd := range cmds {
+						cmd.Start()
+					}
+
+					for _, cmd := range cmds {
+						cmd.Wait()
+					}
+
+		     continue
+        }
+
 		switch command {
 		case "jobs":
 			{
@@ -709,83 +785,7 @@ func main() {
 			}
 		default:
 			{
-				if len(pipes) > 0 {
-					size := len(pipes)
-					pipes = append(pipes, len(args))
-					var pipePrev io.ReadCloser
-
-					var indPrev = 1
-					var cmds []*exec.Cmd
-
-					var err error
-
-					fmt.Println(pipes,args)
-
-					for i, ind := range pipes {
-
-						if _,ok:=setBuiltIn[command]; ok {
-
-							stageArgs := args[indPrev:ind]
-							stageStatement := strings.Join(stageArgs, " ")
-
-							if i != size {
-								r, w := io.Pipe()
-								pipePrev = r
-
-								go func(cmd string, stmt string, a []string, w *io.PipeWriter) {
-									runBuiltin(cmd, stmt, flags, a, w, os.Stderr)
-									w.Close()
-								}(command, stageStatement, stageArgs, w)
-
-							} else {
-								runBuiltin(command, stageStatement, flags, stageArgs,os.Stdout, os.Stderr)
-							}
-
-							if i != size {
-								indPrev = ind + 2
-								command = args[ind+1]
-							}
-
-						}else{
-							_, err = exec.LookPath(command)
-
-							if err==nil { 
-						
-							cmd := exec.Command(command, args[indPrev:ind]...)
-
-							if pipePrev != nil {
-								cmd.Stdin = pipePrev
-							}
-							if i != size {
-
-								pipePrev, err = cmd.StdoutPipe()
-
-								indPrev = ind + 2
-								command = args[ind+1]
-							} else {
-								cmd.Stdout = os.Stdout
-							}
-							cmd.Stderr = os.Stderr
-							cmds = append(cmds, cmd)
-						  } else{
-							 //error
-							 panic(err)
-						  }
-
-						} 
-					}
-				 
-
-					for _, cmd := range cmds {
-						cmd.Start()
-					}
-
-					for _, cmd := range cmds {
-						cmd.Wait()
-					}
-
-					break
-				}
+				
 				_, err := exec.LookPath(command)
 
 				if err == nil {
