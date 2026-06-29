@@ -387,14 +387,28 @@ type Job struct{
 	status string
 }
 
-var nextJobId int
 var jobs []*Job
+
+func nextJobID() int {
+	used := make(map[int]struct{})
+
+	for _, job := range jobs {
+		used[job.Id] = struct{}{}
+	}
+
+	id := 1
+	for {
+		if _, ok := used[id]; !ok {
+			return id
+		}
+		id++
+	}
+}
 
 func main() {
 
 	mapCompleteScripts = make(map[string][]string)
 
-	nextJobId=1
 
 	//set of builtin command
 	setBuiltIn := make(map[string]struct{})
@@ -615,7 +629,7 @@ func main() {
 						 
                          
 						 job:=&Job{
-							Id: nextJobId,
+							Id: nextJobID(),
 							PID: cmd.Process.Pid,
 							cmd: command+" " +statement,
 							status: "Running                 ",
@@ -632,7 +646,6 @@ func main() {
 						 }(job)
 
 						 fmt.Printf("[%d] %d\n",job.Id,job.PID)
-						 nextJobId++
 
 
 					} else {
