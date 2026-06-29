@@ -722,9 +722,8 @@ func main() {
 
 		switch command {
 		case "history":
-			{
+			{    
 
-				ind := 1
 				if flags[0]=="-r" {
 					 data,err:=os.ReadFile(arr[0])
 
@@ -733,7 +732,12 @@ func main() {
 					 } else{
 						panic(err)
 					 }
-				}else if len(arr) > 0 {
+
+					 break
+				}   
+
+				ind := 1
+				if len(arr) > 0 {
 					limit, er := strconv.Atoi(arr[0])
 
 					if er != nil {
