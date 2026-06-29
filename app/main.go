@@ -731,7 +731,9 @@ func main() {
 						 list:=strings.Split(string(data),"\n");
 
 						 for _,hst:= range list {
-						 	historyList=append(historyList, hst)	
+						     if len(hst) > 0 {	
+						 	   historyList=append(historyList, hst)	
+							 }
 						 }
 					 } else{
 						panic(err)
