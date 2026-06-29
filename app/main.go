@@ -727,6 +727,25 @@ func main() {
 				if len(flags)>0 {
 
 					switch flags[0]{
+						case "-a":{
+
+								file, err:= os.OpenFile(
+									arr[0],
+									os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+									0644,
+								)
+								if err==nil {
+                                        
+									content:=strings.Join(historyList,"\n")
+									content=content+"\n"
+
+									file.WriteString(content)
+
+									
+								}else{
+									panic(err)
+								}
+						}
 						case "-w":{
 							
 							content:=strings.Join(historyList,"\n")
