@@ -733,8 +733,7 @@ func main() {
 					 } else{
 						panic(err)
 					 }
-				}
-				if len(arr) > 0 {
+				}else if len(arr) > 0 {
 					limit, er := strconv.Atoi(arr[0])
 
 					if er != nil {
