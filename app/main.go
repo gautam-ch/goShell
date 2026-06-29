@@ -728,7 +728,11 @@ func main() {
 					 data,err:=os.ReadFile(arr[0])
 
 					 if err==nil {
-						 historyList=append(historyList, string(data))	
+						 list:=strings.Split(string(data),"\n");
+
+						 for _,hst:= range list {
+						 	historyList=append(historyList, hst)	
+						 }
 					 } else{
 						panic(err)
 					 }
