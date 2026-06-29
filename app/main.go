@@ -724,7 +724,7 @@ func main() {
 		case "history":
 			{    
 
-				if flags[0]=="-r" {
+				if len(flags)>0 && flags[0]=="-r" {
 					 data,err:=os.ReadFile(arr[0])
 
 					 if err==nil {
