@@ -16,6 +16,8 @@ import (
 )
 
 func readHistory(fileName string){
+      
+	  if fileName!=""  {
 		data,err:=ReadWriteFile(fileName,"",true,false)
 
 		if err==nil {
@@ -29,6 +31,7 @@ func readHistory(fileName string){
 		} else{
 			panic(err)
 		}
+	}
 }
 
 func ReadWriteFile(fileName ,writeData string,read,append bool) (readData [] byte,err error){
