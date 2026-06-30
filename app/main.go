@@ -43,7 +43,7 @@ func readHistory(fileName string) {
 					historyList = append(historyList, hst)
 				}
 			}
-			historyInd = len(historyList)
+			startHistoryInd = len(historyList)
 		} else {
 			panic(err)
 		}
