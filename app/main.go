@@ -792,10 +792,15 @@ func main() {
 								    fmt.Printf("declare: %s: not found\n",arr[0])
 
 							   }else{
-
+									fmt.Printf("declare -- %s=\"%s\"\n",arr[0],mapShellVariable[arr[0]])
 							   }
 						}
 					}
+				} else{
+					  
+					  ind:=strings.LastIndex(arr[0],"=")
+
+					  mapShellVariable[arr[0][0:ind]]=arr[0][ind+1:]
 				}
 			}
 		case "history":
