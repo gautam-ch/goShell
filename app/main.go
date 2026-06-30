@@ -551,6 +551,7 @@ var setBuiltIn map[string]struct{}
 
 var historyList []string
 var historyInd int
+var startHistoryInd int
 
 func main() {
 
@@ -736,10 +737,11 @@ func main() {
 								)
 								if err==nil {
                                         
-									content:=strings.Join(historyList,"\n")
+									content:=strings.Join(historyList[startHistoryInd:],"\n")
 									content=content+"\n"
 
 									file.WriteString(content)
+									startHistoryInd=len(historyList)
 
 									
 								}else{
