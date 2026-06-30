@@ -805,7 +805,7 @@ func main() {
 					  re := regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
 
 					  if !(((variable[0]>='a' && variable[0]<='z')  || (variable[0]>='A' && variable[0]<='Z') || variable[0]=='_' ) && re.MatchString(variable))  {
-						  fmt.Printf("declare: '%s': not a valid indentifier\n",arr[0])
+						  fmt.Printf("declare: `%s': not a valid indentifier\n",arr[0])
 						  break
 					  }
 
