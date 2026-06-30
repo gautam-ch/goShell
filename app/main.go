@@ -191,7 +191,7 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 				}
 				if mapShellVariable[shellVar.String()]!=""{
 					currArg=currArg+mapShellVariable[shellVar.String()]
-					if i+1<size && input[i+1]==' '{
+					if i<size && input[i]==byte(endAt){
 						args = append(args,currArg)
 						currArg=""
 					} 
