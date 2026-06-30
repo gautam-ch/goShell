@@ -15,6 +15,21 @@ import (
 	"golang.org/x/term"
 )
 
+func writeHistory(fileName string){
+
+	if fileName!="" {
+		content:=strings.Join(historyList[startHistoryInd:],"\n")
+		content=content+"\n"
+
+		_,err:=ReadWriteFile(fileName,content,false,true)
+
+		if err!=nil {
+			panic(err)
+		}
+		startHistoryInd=len(historyList)
+	}
+}
+
 func readHistory(fileName string){
       
 	  if fileName!=""  {
@@ -240,6 +255,7 @@ func readInput() string {
 			}
 		case 3:
 			{
+				writeHistory(os.Getenv("HISTFILE")) 
 				fmt.Println("^C")
 				os.Exit(0)
 			}
@@ -763,29 +779,7 @@ func main() {
 
 					switch flags[0]{
 						case "-a":{
-
-								// file, err:= os.OpenFile(
-								// 	arr[0],
-								// 	os.O_CREATE|os.O_WRONLY|os.O_APPEND,
-								// 	0644,
-								// )
-								// if err==nil {
-                                        
-									content:=strings.Join(historyList[startHistoryInd:],"\n")
-									content=content+"\n"
-
-									_,err:=ReadWriteFile(arr[0],content,false,true)
-
-									if err!=nil {
-										panic(err)
-									}
-									// file.WriteString(content)
-									startHistoryInd=len(historyList)
-
-									
-								// }else{
-								// 	panic(err)
-								// }
+							writeHistory(arr[0])
 						}
 						case "-w":{
 							
