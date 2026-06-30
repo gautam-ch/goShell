@@ -669,6 +669,7 @@ func runPipe(pipes []int, args, flags []string, command string) {
 }
 
 var setBuiltIn map[string]struct{}
+var mapShellVariable map[string]string
 
 var historyList []string
 var historyInd int
@@ -677,6 +678,7 @@ var startHistoryInd int
 func main() {
 
 	mapCompleteScripts = make(map[string][]string)
+	mapShellVariable = make(map[string]string)
 
 	//set of builtin command
 	setBuiltIn = make(map[string]struct{})
@@ -778,8 +780,23 @@ func main() {
 
 		switch command {
 		case "declare":
-			{
+			{  
+				if len(flags)>0 {
 
+					switch flags[0]{
+						case"-p":{
+							   value:=mapShellVariable[arr[0]]
+
+							   if value== ""{
+
+								    fmt.Printf("declare: %s: not found\n",arr[0])
+
+							   }else{
+
+							   }
+						}
+					}
+				}
 			}
 		case "history":
 			{
