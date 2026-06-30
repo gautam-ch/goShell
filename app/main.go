@@ -170,11 +170,18 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 
 		} else {
 			if ch=='$' {
+
+				endAt:=' '
+
+				if i+1!=size && input[i+1]=='{' {
+					endAt='}'
+					i++
+				}
 					
 				var shellVar strings.Builder
                 i++
 				ch=input[i]
-				for ch!=' '{
+				for ch!=byte(endAt){
 					shellVar.WriteByte(ch) 
 					i++
 				    if i==size{	
@@ -184,8 +191,10 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 				}
 				if mapShellVariable[shellVar.String()]!=""{
 					currArg=currArg+mapShellVariable[shellVar.String()]
-					args = append(args,currArg)
-					currArg=""
+					if i+1!=size && input[i+1]==' '{
+						args = append(args,currArg)
+						currArg=""
+					} 
 				}
 			} else{	
 					currArg = currArg + string(ch)
