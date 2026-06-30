@@ -21,8 +21,6 @@ func writeHistory(fileName string){
 		content:=strings.Join(historyList[startHistoryInd:],"\n")
 		content=content+"\n"
 
-		fmt.Println("writing",fileName)
-
 		_,err:=ReadWriteFile(fileName,content,false,true)
 
 		if err!=nil {
@@ -65,7 +63,6 @@ func ReadWriteFile(fileName ,writeData string,read,append bool) (readData [] byt
 						os.O_CREATE|os.O_WRONLY|os.O_APPEND,
 						0644,
 					)
-					fmt.Println("writing",fileName,writeData)
 					file.WriteString(writeData)
 
 					defer file.Close()
