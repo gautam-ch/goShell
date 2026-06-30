@@ -183,7 +183,9 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 					  ch=input[i]
 				}
 				if mapShellVariable[shellVar.String()]!=""{
-					args = append(args, mapShellVariable[shellVar.String()])
+					currArg=currArg+mapShellVariable[shellVar.String()]
+					args = append(args,currArg)
+					currArg=""
 				}
 			} else{	
 					currArg = currArg + string(ch)
