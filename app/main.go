@@ -169,7 +169,25 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 			}
 
 		} else {
-			currArg = currArg + string(ch)
+			if ch=='$' {
+					
+				var shellVar strings.Builder
+                i++
+				ch=input[i]
+				for ch!=' '{
+					shellVar.WriteByte(ch) 
+					i++
+				    if i==size{	
+						break
+					}
+					  ch=input[i]
+				}
+				if mapShellVariable[shellVar.String()]!=""{
+					args = append(args, mapShellVariable[shellVar.String()])
+				}
+			} else{	
+					currArg = currArg + string(ch)
+			}
 		}
 	}
 	if currArg != "" {
@@ -208,7 +226,7 @@ func readInput() string {
 		ch := buf[0]
 		isNewLine := false
 
-		switch ch {
+		switch ch {		
 		case 27:
 			{
 				//ESC
