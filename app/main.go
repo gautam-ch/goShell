@@ -15,62 +15,63 @@ import (
 	"golang.org/x/term"
 )
 
-func writeHistory(fileName string){
+func writeHistory(fileName string) {
 
-	if fileName!="" {
-		content:=strings.Join(historyList[startHistoryInd:],"\n")
-		content=content+"\n"
+	if fileName != "" {
+		content := strings.Join(historyList[startHistoryInd:], "\n")
+		content = content + "\n"
 
-		_,err:=ReadWriteFile(fileName,content,false,true)
+		_, err := ReadWriteFile(fileName, content, false, true)
 
-		if err!=nil {
+		if err != nil {
 			panic(err)
 		}
-		startHistoryInd=len(historyList)
+		startHistoryInd = len(historyList)
 	}
 }
 
-func readHistory(fileName string){
-      
-	  if fileName!=""  {
-		data,err:=ReadWriteFile(fileName,"",true,false)
+func readHistory(fileName string) {
 
-		if err==nil {
-			list:=strings.Split(string(data),"\n");
+	if fileName != "" {
+		data, err := ReadWriteFile(fileName, "", true, false)
 
-			for _,hst:= range list {
-				if len(hst) > 0 {	
-				historyList=append(historyList, hst)	
+		if err == nil {
+			list := strings.Split(string(data), "\n")
+
+			for _, hst := range list {
+				if len(hst) > 0 {
+					historyList = append(historyList, hst)
 				}
 			}
-		} else{
+			historyInd = len(historyList)
+		} else {
 			panic(err)
 		}
 	}
 }
 
-func ReadWriteFile(fileName ,writeData string,read,append bool) (readData [] byte,err error){
-	  
-			if read {
-				readData,err=os.ReadFile(fileName)
-			} else{
-				if append {
+func ReadWriteFile(fileName, writeData string, read, append bool) (readData []byte, err error) {
 
-					var file *os.File 
+	if read {
+		readData, err = os.ReadFile(fileName)
+	} else {
+		if append {
 
-					file, err= os.OpenFile(
-						fileName,
-						os.O_CREATE|os.O_WRONLY|os.O_APPEND,
-						0644,
-					)
-					file.WriteString(writeData)
+			var file *os.File
 
-					defer file.Close()
-			    } else{
-					err=os.WriteFile(fileName,[]byte(writeData),0644)
-				} 
-			}
-			return 
+			file, err = os.OpenFile(
+				fileName,
+				os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+				0644,
+			)
+			file.WriteString(writeData)
+
+			defer file.Close()
+		} else {
+			err = os.WriteFile(fileName, []byte(writeData), 0644)
+		}
+	}
+	return
 }
 
 func getFlags(limit int, args []string) (arr, flags []string, enableBackgroundJob bool, pipes []int) {
@@ -255,7 +256,7 @@ func readInput() string {
 			}
 		case 3:
 			{
-				writeHistory(os.Getenv("HISTFILE")) 
+				writeHistory(os.Getenv("HISTFILE"))
 				fmt.Println("^C")
 				os.Exit(0)
 			}
@@ -773,49 +774,36 @@ func main() {
 
 		switch command {
 		case "history":
-			{    
+			{
 
-				if len(flags)>0 {
+				if len(flags) > 0 {
 
-					switch flags[0]{
-						case "-a":{
+					switch flags[0] {
+					case "-a":
+						{
 							writeHistory(arr[0])
 						}
-						case "-w":{
-							
-							content:=strings.Join(historyList,"\n")
-							content=content+"\n"
-							
+					case "-w":
+						{
 
-						 _,err:=ReadWriteFile(arr[0],content,false,true)
+							content := strings.Join(historyList, "\n")
+							content = content + "\n"
 
-						 if err!=nil {
-							panic(err)
-						 }
+							_, err := ReadWriteFile(arr[0], content, false, true)
+
+							if err != nil {
+								panic(err)
+							}
 
 						}
-						case "-r":{
-							// data,err:=os.ReadFile(arr[0])
-							// data,err:=ReadWriteFile(arr[0],"",true,false)
-
-							// if err==nil {
-							// 	list:=strings.Split(string(data),"\n");
-
-							// 	for _,hst:= range list {
-							// 		if len(hst) > 0 {	
-							// 		historyList=append(historyList, hst)	
-							// 		}
-							// 	}
-							// } else{
-							// 	panic(err)
-							// }
-
+					case "-r":
+						{
 							readHistory(arr[0])
 						}
 					}
 
-					 break
-				}   
+					break
+				}
 
 				ind := 1
 				if len(arr) > 0 {
@@ -917,7 +905,7 @@ func main() {
 			}
 		case "exit":
 			{
-				writeHistory(os.Getenv("HISTFILE")) 
+				writeHistory(os.Getenv("HISTFILE"))
 				os.Exit(0)
 			}
 		case "echo":
