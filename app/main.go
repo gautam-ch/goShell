@@ -920,6 +920,7 @@ func main() {
 			}
 		case "exit":
 			{
+				writeHistory(os.Getenv("HISTFILE")) 
 				os.Exit(0)
 			}
 		case "echo":
