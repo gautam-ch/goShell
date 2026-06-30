@@ -15,17 +15,45 @@ import (
 	"golang.org/x/term"
 )
 
-// func reverse(str string) string{
+func readHistory(fileName string){
+		data,err:=ReadWriteFile(fileName,"",true,false)
 
-// 	r:=[]rune(str)
+		if err==nil {
+			list:=strings.Split(string(data),"\n");
 
-// 	for i,j:=0,len(r)-1;i<j;i,j=i+1,j-1 {
+			for _,hst:= range list {
+				if len(hst) > 0 {	
+				historyList=append(historyList, hst)	
+				}
+			}
+		} else{
+			panic(err)
+		}
+}
 
-// 		r[i],r[j]=r[j],r[i]
-// 	}
+func ReadWriteFile(fileName ,writeData string,read,append bool) (readData [] byte,err error){
+	  
+			if read {
+				readData,err=os.ReadFile(fileName)
+			} else{
+				if append {
 
-// 	return string(r)
-// }
+					var file *os.File 
+
+					file, err= os.OpenFile(
+						fileName,
+						os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+						0644,
+					)
+					file.WriteString(writeData)
+
+					defer file.Close()
+			    } else{
+
+				} 
+			}
+			return 
+}
 
 func getFlags(limit int, args []string) (arr, flags []string, enableBackgroundJob bool, pipes []int) {
 
@@ -568,6 +596,9 @@ func main() {
 	setBuiltIn["jobs"] = struct{}{}
 	setBuiltIn["history"] = struct{}{}
 
+	//read history on startup
+	readHistory(os.Getenv("HISTFILE"))
+
 	for {
 		newJobs := jobs[:0]
 		size := len(jobs)
@@ -730,23 +761,28 @@ func main() {
 					switch flags[0]{
 						case "-a":{
 
-								file, err:= os.OpenFile(
-									arr[0],
-									os.O_CREATE|os.O_WRONLY|os.O_APPEND,
-									0644,
-								)
-								if err==nil {
+								// file, err:= os.OpenFile(
+								// 	arr[0],
+								// 	os.O_CREATE|os.O_WRONLY|os.O_APPEND,
+								// 	0644,
+								// )
+								// if err==nil {
                                         
 									content:=strings.Join(historyList[startHistoryInd:],"\n")
 									content=content+"\n"
 
-									file.WriteString(content)
+									_,err:=ReadWriteFile(arr[0],content,false,true)
+
+									if err!=nil {
+										panic(err)
+									}
+									// file.WriteString(content)
 									startHistoryInd=len(historyList)
 
 									
-								}else{
-									panic(err)
-								}
+								// }else{
+								// 	panic(err)
+								// }
 						}
 						case "-w":{
 							
@@ -762,19 +798,22 @@ func main() {
 
 						}
 						case "-r":{
-							data,err:=os.ReadFile(arr[0])
+							// data,err:=os.ReadFile(arr[0])
+							// data,err:=ReadWriteFile(arr[0],"",true,false)
 
-							if err==nil {
-								list:=strings.Split(string(data),"\n");
+							// if err==nil {
+							// 	list:=strings.Split(string(data),"\n");
 
-								for _,hst:= range list {
-									if len(hst) > 0 {	
-									historyList=append(historyList, hst)	
-									}
-								}
-							} else{
-								panic(err)
-							}
+							// 	for _,hst:= range list {
+							// 		if len(hst) > 0 {	
+							// 		historyList=append(historyList, hst)	
+							// 		}
+							// 	}
+							// } else{
+							// 	panic(err)
+							// }
+
+							readHistory(arr[0])
 						}
 					}
 
