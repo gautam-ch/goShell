@@ -65,12 +65,12 @@ func ReadWriteFile(fileName ,writeData string,read,append bool) (readData [] byt
 						os.O_CREATE|os.O_WRONLY|os.O_APPEND,
 						0644,
 					)
-					fmt.Println("writing",fileName)
+					fmt.Println("writing",fileName,writeData)
 					file.WriteString(writeData)
 
 					defer file.Close()
 			    } else{
-					err=os.WriteFile(writeData)
+					err=os.WriteFile(fileName,[]byte(writeData),0644)
 				} 
 			}
 			return 
@@ -790,7 +790,7 @@ func main() {
 							content=content+"\n"
 							
 
-						 err:=os.WriteFile(arr[0],[]byte(content),0644)
+						 _,err:=ReadWriteFile(arr[0],content,false,true)
 
 						 if err!=nil {
 							panic(err)
