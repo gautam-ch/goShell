@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -800,7 +801,15 @@ func main() {
 					  
 					  ind:=strings.LastIndex(arr[0],"=")
 
-					  mapShellVariable[arr[0][0:ind]]=arr[0][ind+1:]
+					  variable:=arr[0][0:ind]
+					  re := regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
+
+					  if !(((variable[0]>='a' && variable[0]<='z')  || (variable[0]>='A' && variable[0]<='Z') || variable[0]=='_' ) && re.MatchString(variable))  {
+						  fmt.Printf("declare: '%s': not a valid indentifier\n",arr[0])
+						  break
+					  }
+
+					  mapShellVariable[variable]=arr[0][ind+1:]
 				}
 			}
 		case "history":
