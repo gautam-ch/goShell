@@ -169,38 +169,38 @@ func parse(input string) (args []string, ind int, doRedirectStderr, doRedirectSt
 			}
 
 		} else {
-			if ch=='$' {
+			if ch == '$' {
 
-				endAt:=' '
+				endAt := ' '
 
-				if i+1<size && input[i+1]=='{' {
-					endAt='}'
+				if i+1 < size && input[i+1] == '{' {
+					endAt = '}'
 					i++
 				}
-					
+
 				var shellVar strings.Builder
-                i++
-				ch=input[i]
-				for ch!=byte(endAt){
-					shellVar.WriteByte(ch) 
+				i++
+				ch = input[i]
+				for ch != byte(endAt) {
+					shellVar.WriteByte(ch)
 					i++
-				    if i==size{	
+					if i == size {
 						break
 					}
-					  ch=input[i]
+					ch = input[i]
 				}
-				if mapShellVariable[shellVar.String()]!=""{
-					currArg=currArg+mapShellVariable[shellVar.String()]
-					if endAt=='}' && i+1<size && input[i+1]==' '{
-						args = append(args,currArg)
-						currArg=""
-					} else if endAt==' ' {
-						args = append(args,currArg)
-						currArg=""
-					} 
+				if mapShellVariable[shellVar.String()] != "" {
+					currArg = currArg + mapShellVariable[shellVar.String()]
+					if endAt == '}' && i+1 < size && input[i+1] == ' ' {
+						args = append(args, currArg)
+						currArg = ""
+					} else if endAt == ' ' {
+						args = append(args, currArg)
+						currArg = ""
+					}
 				}
-			} else{	
-					currArg = currArg + string(ch)
+			} else {
+				currArg = currArg + string(ch)
 			}
 		}
 	}
@@ -240,7 +240,7 @@ func readInput() string {
 		ch := buf[0]
 		isNewLine := false
 
-		switch ch {		
+		switch ch {
 		case 27:
 			{
 				//ESC
@@ -813,35 +813,36 @@ func main() {
 
 		switch command {
 		case "declare":
-			{  
-				if len(flags)>0 {
+			{
+				if len(flags) > 0 {
 
-					switch flags[0]{
-						case"-p":{
-							   value:=mapShellVariable[arr[0]]
+					switch flags[0] {
+					case "-p":
+						{
+							value := mapShellVariable[arr[0]]
 
-							   if value== ""{
+							if value == "" {
 
-								    fmt.Printf("declare: %s: not found\n",arr[0])
+								fmt.Printf("declare: %s: not found\n", arr[0])
 
-							   }else{
-									fmt.Printf("declare -- %s=\"%s\"\n",arr[0],mapShellVariable[arr[0]])
-							   }
+							} else {
+								fmt.Printf("declare -- %s=\"%s\"\n", arr[0], mapShellVariable[arr[0]])
+							}
 						}
 					}
-				} else{
-					  
-					  ind:=strings.LastIndex(arr[0],"=")
+				} else {
 
-					  variable:=arr[0][0:ind]
-					  re := regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
+					ind := strings.LastIndex(arr[0], "=")
 
-					  if !(((variable[0]>='a' && variable[0]<='z')  || (variable[0]>='A' && variable[0]<='Z') || variable[0]=='_' ) && re.MatchString(variable))  {
-						  fmt.Printf("declare: `%s': not a valid identifier\n",arr[0])
-						  break
-					  }
+					variable := arr[0][0:ind]
+					re := regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
 
-					  mapShellVariable[variable]=arr[0][ind+1:]
+					if !(((variable[0] >= 'a' && variable[0] <= 'z') || (variable[0] >= 'A' && variable[0] <= 'Z') || variable[0] == '_') && re.MatchString(variable)) {
+						fmt.Printf("declare: `%s': not a valid identifier\n", arr[0])
+						break
+					}
+
+					mapShellVariable[variable] = arr[0][ind+1:]
 				}
 			}
 		case "history":
