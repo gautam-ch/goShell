@@ -163,8 +163,8 @@ func (s *Shell) executeCommand(input string, args []string, ind int, doRedirectS
 				}
 				if job.status[0] == 'R' {
 					newJobs = append(newJobs, job)
-					fmt.Printf("[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 				}
+				fmt.Printf("[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 			}
 			s.jobs = newJobs
 		}
