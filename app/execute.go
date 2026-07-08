@@ -317,8 +317,8 @@ func (s *Shell) runBuiltin(
 				}
 				if job.status[0] == 'R' {
 					newJobs = append(newJobs, job)
+					fmt.Fprintf(stdout, "[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 				}
-				fmt.Fprintf(stdout, "[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 			}
 
 			s.jobs = newJobs
