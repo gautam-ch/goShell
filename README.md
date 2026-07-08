@@ -1,34 +1,85 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/9461687d-5c8c-4910-94db-0193fd6ed31f)](https://app.codecrafters.io/users/gautam-ch?r=2qF)
+# Shell in Go
 
-This is a starting point for Go solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+This repository contains a modular Go implementation of a Unix-like shell.
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+The program supports interactive command execution, built-in shell commands, pipes, redirection, background jobs, history persistence, and basic command completion helpers.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Features
 
-# Passing the first stage
+- Interactive prompt with command parsing and raw terminal input
+- Built-in commands:
+	- `cd`
+	- `pwd`
+	- `echo`
+	- `exit`
+	- `type`
+	- `history`
+	- `jobs`
+	- `declare`
+	- `complete`
+- External command execution through the system shell environment
+- Command pipelines using `|`
+- Output redirection with `>` and append redirection with `>>`
+- Stderr redirection with `2>`
+- Background execution with `&`
+- Shell variables through `declare`
+- History loading and saving through the `HISTFILE` environment variable
 
-The entry point for your `shell` implementation is in `app/main.go`. Study and
-uncomment the relevant code, then run the command below to execute the tests on
-our servers:
+## Project Structure
 
-```sh
-codecrafters submit
+- `app/shell.go` — Core Shell struct, initialization, and main event loop
+- `app/execute.go` — Command execution, routing, and built-in command handlers
+- `app/parser.go` — Input parsing, quote handling, redirection, and flag detection
+- `app/terminal.go` — Raw terminal I/O, history navigation, and command completion
+- `app/history.go` — History file persistence (read/write operations)
+- `app/main.go` — Entry point
+- `go.mod` — Module definition and dependencies
+
+## Requirements
+
+- Go 1.26 or newer
+- A terminal that supports raw input mode
+
+## Run Locally
+
+Build and run the shell with:
+
+```bash
+go run app/*.go
 ```
 
-Time to move on to the next stage!
+## Usage Examples
 
-# Stage 2 & beyond
+```bash
+$ pwd
+$ echo hello world
+$ cd /tmp
+$ ls | grep txt
+$ echo hi > output.txt
+$ sleep 5 &
+$ history
+```
 
-Note: This section is for stages 2 and beyond.
+## Architecture
 
-1. Ensure you have `go (1.26)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `app/main.go`.
-1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+The shell follows a modular, layered architecture with clear separation of concerns:
+
+```
+Input → Parser → Executor → Output
+         ↓
+      History
+```
+
+**Core Components:**
+
+- **Shell (shell.go):** Central orchestrator managing the event loop, job tracking, and initialization
+- **Parser (parser.go):** Tokenizes and analyzes user input for quotes, redirections, pipes, and flags
+- **Executor (execute.go):** Routes commands to built-in handlers or external processes; manages pipes and redirections
+- **Terminal (terminal.go):** Handles raw terminal I/O, command history navigation, and tab completion
+- **History (history.go):** Persists command history to disk via `HISTFILE` environment variable
+
+
+## Notes
+
+- History is read from `HISTFILE` on startup and written back on exit.
+

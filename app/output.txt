@@ -1,5 +1,0 @@
-echo first
-echo kal
-history -w output.txtecho gg
-echo tt
-history -a output.txt
