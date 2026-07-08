@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // executeCommand orchestrates file redirection, pipes, and command execution
@@ -323,6 +324,8 @@ func (s *Shell) runBuiltin(
 			size := len(s.jobs)
 			newJobs := s.jobs[:0]
 
+			time.Sleep(10 * time.Millisecond)
+
 			for i, job := range s.jobs {
 
 				if i == size-1 {
@@ -332,8 +335,8 @@ func (s *Shell) runBuiltin(
 				}
 				if job.status[0] == 'R' {
 					newJobs = append(newJobs, job)
-					fmt.Fprintf(stdout, "[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 				}
+				fmt.Fprintf(stdout, "[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
 			}
 
 			s.jobs = newJobs
