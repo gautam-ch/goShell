@@ -150,7 +150,22 @@ func (s *Shell) executeCommand(input string, args []string, ind int, doRedirectS
 		}
 	case "jobs":
 		{
-			s.cleanupJobs()
+			sign := " "
+			size := len(s.jobs)
+			newJobs := s.jobs[:0]
+
+			for i, job := range s.jobs {
+				if i == size-1 {
+					sign = "+"
+				} else if i == size-2 {
+					sign = "-"
+				}
+				if job.status[0] == 'R' {
+					newJobs = append(newJobs, job)
+					fmt.Printf("[%d]%s  %s%s\n", job.Id, sign, job.status, job.cmd)
+				}
+			}
+			s.jobs = newJobs
 		}
 	case "complete":
 		{
